@@ -2,7 +2,7 @@
 
 ## Runtime and navigation
 
-React mounts in src/main.jsx. App.jsx owns the router and boundaries for the header, route content, global shopping panel and fit dialogs. BrowserRouter routes /, /chat and /sketch map to the existing Home, ChatPage and SketchPage components. vercel.json resolves direct chat and sketch requests to the same shell. The embedded version omits the fixed header. Standalone content starts below its 64-pixel height. The history sidebar overlays compact screens and the shop drawer sits above the header.
+React mounts in src/main.jsx. App.jsx owns the router and boundaries for the header, route content, global shopping panel and fit dialogs. BrowserRouter routes /, /chat and /sketch map to the existing Home, ChatPage and SketchPage components. vercel.json resolves direct chat, embed and sketch requests to the same shell. The embedded version omits the fixed header. Standalone content starts below its 64-pixel height. The history sidebar overlays compact screens and the shop drawer sits above the header.
 
 Header and Connections render the shared venture menu and parent credit. Maintain names and URLs in src/config/ecosystem.config.ts. AppContext owns the bag, saved pieces and product selection. AuthContext uses one optional Supabase client. A Shopify email hint never grants a database identity. Fit ID uses local storage or Supabase signup according to configuration.
 
@@ -17,3 +17,9 @@ DesignerStudio receives the design through router state. The existing canvas are
 src/components/ui/Recovery.jsx isolates render failures. Its Action and Retry controls handle rejected operations separately from render exceptions. Individual panels and messages can retry independently. A blocked clipboard offers selectable text. If third-party artwork fails, the original local ASH mark is the fallback.
 
 Use the Node and browser checks in README.md after edits. Production uses the optional settings listed there. Serve dist from the domain root with the same-origin API routes. Test live vendor credentials separately from the local regression suite. Keep API keys server-side.
+
+## Theme and frame contract
+
+`src/context/Theme.jsx` owns #FAF9F6, #121417 and #FF5A1F, updates the browser theme color and shares the existing ash_theme preference. The toggle still works in memory if storage is blocked. Style controls in src/index.css. Cormorant Garamond and DM Sans ship via Fontsource. Keep the illustration pigment palette separate from the UI. The original Unsplash collection photos are bundled in public/collection. The header uses src/assets/ash-mark.svg and the opaque tab and device icons live in public.
+
+`src/pages/Embed.jsx` keeps ChatPage mounted while DesignerStudio receives a brief and design in memory. Separate boundaries isolate failures. Fragment limits are 90 characters for title, 150 for brief and 500 for styling. The local interpreter seeds the garment and optional model calls include the brief after a shopper sends a message. The frame posts only ash:ready to the referring origin. It accepts no messages or host credentials. Validate both the frame window and origin in the host. Preserve origin referrers and allow the TFH host in any deployment frame-ancestors policy. Test /embed directly and in the TFH drawer before release.

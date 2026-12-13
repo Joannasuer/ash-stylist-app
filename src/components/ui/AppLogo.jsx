@@ -1,5 +1,5 @@
 import React from 'react';
-import ashLogo from '../../assets/ash-logo.png';
+import ashLogo from '../../assets/ash-mark.svg';
 
 const AppLogo = ({ className }) => {
   return (

@@ -26,9 +26,10 @@ import {
   getUserSketches,
 } from "../../utils/sketch";
 
-const DesignerStudio = () => {
+const DesignerStudio = ({ embedded }) => {
   const { session, userProfile } = useAuth();
-  const route = useLocation();
+  const location = useLocation();
+  const route = embedded ? { state: embedded } : location;
   const [sketchPrompt, setSketchPrompt] = useState(route.state?.brief || "");
   const [isSketching, setIsSketching] = useState(false);
   const [generatedSketch, setGeneratedSketch] = useState(null);
@@ -93,6 +94,8 @@ const DesignerStudio = () => {
     setEnhanced(drawing.render || "");
     notify("");
     fail(false);
+    if (matchMedia("(min-width: 1024px)").matches && window.scrollY < 80)
+      return;
     requestAnimationFrame(() =>
       preview.current?.querySelector("img")?.scrollIntoView({
         block: "center",
@@ -397,7 +400,7 @@ const DesignerStudio = () => {
                 </p>
                 <button
                   onClick={() => setShowMeasurements(true)}
-                  className="w-full bg-black text-white py-4 text-sm font-bold uppercase tracking-widest hover:bg-green-600 transition-colors flex items-center justify-center gap-2 shadow-xl"
+                  className="w-full bg-black text-white py-4 text-sm font-bold uppercase tracking-widest hover:bg-red-600 transition-colors flex items-center justify-center gap-2 shadow-xl"
                 >
                   <Scissors size={16} /> Send to Tailor
                 </button>

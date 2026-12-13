@@ -1,4 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@400;700&display=swap");
+@import "@fontsource-variable/dm-sans";
+@import "@fontsource-variable/cormorant-garamond";
+@import "@fontsource-variable/cormorant-garamond/wght-italic.css";
 
 @tailwind base;
 @tailwind components;
@@ -40,7 +42,7 @@
   text-transform: uppercase;
 }
 .ash-action:hover {
-  background: #dc2626;
+  background: var(--ash-acc);
 }
 .ash-dots {
   display: grid;
@@ -61,7 +63,7 @@
 }
 .ash-credit {
   font:
-    600 10px/1.35 Lato,
+    600 10px/1.35 "DM Sans Variable",
     sans-serif;
   display: inline-block;
   border: 1px solid #9995;
@@ -70,7 +72,7 @@
   white-space: nowrap;
 }
 .ash-credit:hover {
-  color: #dc2626;
+  color: var(--ash-acc);
 }
 .chat-frame {
   overflow-wrap: anywhere;
@@ -182,5 +184,172 @@ img.ash-missing {
   }
   .chat-frame .a-gate {
     padding: 18px !important;
+  }
+}
+
+/* Interface tokens stay separate from the fabric swatches and export paper. */
+:root {
+  --ash-link: #ac360b;
+  background: var(--ash-bg, #faf9f6);
+  color: var(--ash-txt);
+  accent-color: var(--ash-acc);
+}
+:root[data-mode="night"] {
+  --ash-link: #ff875b;
+}
+::selection,
+.selection\:bg-red-100 *::selection {
+  background: #ff5a1f40;
+}
+.bg-white,
+dialog {
+  background-color: var(--ash-bg);
+  color: var(--ash-txt);
+}
+.bg-gray-50,
+.bg-gray-100,
+.bg-gray-200 {
+  background-color: var(--ash-sb);
+}
+.bg-white\/90 {
+  background: color-mix(in srgb, var(--ash-surf) 94%, transparent);
+  color: var(--ash-txt);
+}
+.text-black,
+.text-gray-900,
+.text-gray-800,
+.text-gray-700,
+.hover\:text-black:hover {
+  color: var(--ash-txt);
+}
+.text-gray-300,
+.text-gray-400,
+.text-gray-500,
+.text-gray-600 {
+  color: var(--ash-mid);
+}
+.border-gray-100,
+.border-gray-200,
+.border-gray-300,
+.border-b,
+.border-t {
+  border-color: var(--ash-bdr);
+}
+.bg-red-600,
+.bg-green-500 {
+  background-color: var(--ash-acc);
+}
+.text-red-600,
+.hover\:text-red-600:hover {
+  color: var(--ash-link);
+}
+h1 .text-red-600,
+.animate-pulse.text-red-600 {
+  color: var(--ash-acc);
+}
+header nav .text-red-600 {
+  text-decoration: underline var(--ash-acc) 2px;
+  text-underline-offset: 7px;
+}
+.ash-mode {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--ash-sb);
+  color: var(--ash-txt);
+}
+.ash-mode:hover {
+  color: var(--ash-link);
+}
+button.bg-black,
+.ash-action {
+  background: var(--ash-txt);
+  color: var(--ash-bg);
+}
+button.hover\:bg-red-600:hover,
+.ash-action:hover {
+  background: var(--ash-acc);
+  color: #121417;
+}
+:focus-visible {
+  outline: 2px solid var(--ash-acc);
+  outline-offset: 2px;
+}
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--ash-acc);
+}
+main h1.font-serif {
+  letter-spacing: -0.045em;
+}
+main button.font-bold.py-4 {
+  border-radius: 99px;
+}
+.ash-embed .chat-pills {
+  max-height: 23dvh;
+}
+.ash-embed .chat-frame .ash-welcome > div:first-child {
+  display: none !important;
+}
+.ash-embed .chat-frame .ash-welcome > div:nth-child(3) {
+  display: none;
+}
+.ash-embed .studio-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--ash-bdr);
+  margin-bottom: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  background: var(--ash-bg);
+}
+@media (max-width: 360px) {
+  .ash-icons .ash-mode {
+    width: 30px;
+  }
+  .ash-icons,
+  .ash-brand {
+    gap: 0;
+  }
+}
+
+.ash-welcome > div:first-child {
+  background: var(--ash-accBg);
+}
+.chat-pills .a-ch:hover {
+  border-color: var(--ash-acc) !important;
+}
+.chat-pills .a-ch {
+  font-size: 12px !important;
+  padding: 7px 13px !important;
+}
+.ash-embed .chat-pills .a-ch {
+  font-size: 11px !important;
+  padding: 5px 10px !important;
+}
+.ash-embed .chat-frame {
+  border: 1px solid var(--ash-bdr);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.ash-embed .chat-frame:has(.ash-shop-drawer),
+.ash-embed .chat-frame:has(.a-gate) {
+  overflow: visible;
+}
+main .ash-welcome {
+  padding-top: clamp(0px, 5vh, 56px);
+}
+.ash-embed .ash-welcome {
+  padding-top: 0;
+}
+@media (max-height: 700px) {
+  main .ash-welcome {
+    padding-top: 0;
   }
 }

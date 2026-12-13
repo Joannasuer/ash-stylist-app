@@ -7,8 +7,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        serif: ['"Playfair Display"', 'serif'],
-        sans: ['Lato', 'sans-serif'],
+        serif: ['"Cormorant Garamond Variable"', 'serif'],
+        sans: ['DM Sans Variable', 'sans-serif'],
       },
     },
   },

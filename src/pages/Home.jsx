@@ -21,22 +21,22 @@ const Home = () => {
     {
       id: "minimal",
       label: "MINIMAL",
-      img: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=400&fit=crop",
+      img: "/collection/minimal.jpg",
     },
     {
       id: "glam",
       label: "GLAM",
-      img: "https://images.unsplash.com/photo-1566174053879-31528523f8ae?w=400&fit=crop",
+      img: "/collection/glam.jpg",
     },
     {
       id: "street",
       label: "STREET",
-      img: "https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?w=400&fit=crop",
+      img: "/collection/street.jpg",
     },
     {
       id: "avant",
       label: "AVANT",
-      img: "https://images.unsplash.com/photo-1532453288672-3a27e9be9efd?w=400&fit=crop",
+      img: "/collection/avant.jpg",
     },
   ];
 
@@ -47,11 +47,11 @@ const Home = () => {
     >
       {/* SECTION 1: HERO (The Girl + 4 Boxes) */}
       <div className="relative w-full h-[90svh] min-h-[510px] bg-black flex flex-col justify-between shrink-0">
-        <div className="absolute inset-0 opacity-70">
+        <div className="absolute inset-0 opacity-60 saturate-50">
           <img
-            src="https://images.unsplash.com/photo-1549298916-b41d501d3772?w=1600&auto=format&fit=crop"
+            src="/collection/hero.jpg"
             alt="Fashion Hero"
-            className="w-full h-full object-cover object-top"
+            className="w-full h-full object-cover object-center"
           />
         </div>
         <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/60" />
@@ -59,15 +59,15 @@ const Home = () => {
         {/* CENTER CONTENT */}
         <div className="relative z-10 flex-1 flex flex-col items-center justify-center text-center mt-[-60px]">
           <Sparkles size={40} className="mb-6 text-red-600 animate-pulse" />
-          <h1 className="text-8xl md:text-[10rem] font-black text-white leading-none tracking-tighter">
-            ᴀꜱʜ <span className="text-red-600">✗</span>
+          <h1 className="text-8xl md:text-[10rem] font-serif font-semibold text-white leading-none tracking-tighter">
+            ASH<span className="text-red-600">.</span>
           </h1>
           <p className="text-sm md:text-base uppercase tracking-[0.4em] text-gray-100 mt-4 mb-10 font-medium font-sans">
             The World's First AI Stylist
           </p>
           <button
             onClick={() => navigate("/chat")}
-            className="bg-white text-black px-12 py-4 text-xs font-bold uppercase tracking-widest hover:bg-red-600 hover:text-white transition-all duration-300 flex items-center gap-2"
+            className="rounded-full bg-white text-black px-12 py-4 text-xs font-bold uppercase tracking-widest hover:bg-red-600 hover:text-white transition-all duration-300 flex items-center gap-2"
           >
             Start Styling <ArrowRight size={16} />
           </button>

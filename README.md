@@ -1,10 +1,12 @@
 # ASH Stylist
 
-This is the React and Vite storefront for ASH. Keep the black, white and red collection page, day and night chat themes, and two-column Designer Studio. The app keeps its own domain and hides the standalone header inside an iframe.
+This is the React and Vite storefront for ASH. The collection, stylist and two-column Designer Studio share a persistent alabaster and obsidian mode switch. The app keeps its own domain and hides the standalone header inside an iframe.
+
+[Collection](docs/home.jpg) · [Chat](docs/chat.jpg) · [Designer Studio](docs/studio.jpg)
 
 ## Run and verify
 
-Use Node 24 and npm. From the repository root run `npm ci`, then `npm run dev`. Run `npm run build` for the production bundle. Use `npm run preview -- --host 127.0.0.1 --port 4297` to serve it. Vite serves the browser app only. Vercel supplies the API functions and the rewrites for direct visits to /chat and /sketch.
+Use Node 24 and npm. From the repository root run `npm ci`, then `npm run dev`. Run `npm run build` for the production bundle. Use `npm run preview -- --host 127.0.0.1 --port 4297` to serve it. Vite serves the browser app only. Vercel supplies the API functions and the rewrites for direct visits to /chat, /sketch and /embed.
 
 To repeat the interaction checks, install Python Playwright and Chromium with `python -m pip install playwright` and `python -m playwright install chromium`. With the preview running, use `python scripts/check.py`. Optionally set CHROMIUM to an existing executable. The suite blocks external HTTPS and mocks chat responses. It checks widths from 320 to 1440 pixels, the collection and fit forms, all six starters, history, drawer controls, studio selections, persistence, export and recovery.
 
@@ -27,3 +29,16 @@ The basic storefront, styling rules and local canvas work without secrets. Resta
 | VITE_SHOPIFY_DOMAIN and VITE_SHOPIFY_STOREFRONT_TOKEN | Optional legacy Storefront adapter settings. The displayed edit uses the local product list. Use only a public Storefront token. |
 
 Never put private credentials in VITE variables. Selecting Render with Pollinations sends the design description and options to that provider. The chat API receives submitted text and recent text history. Browser storage retains saved designs, fit details, preferences and conversations until removed or site data is cleared. See ARCHITECTURE.md for ownership and fallback behavior.
+
+## Embed the stylist
+
+Open `/embed` for a header-free stylist with the same chat, theme control and sketch tools. Select Sketch This Look and use Back to chat to continue. The host should supply a close control outside the frame.
+
+```html
+<iframe title="ASH couture studio" referrerpolicy="origin"
+  src="https://ash-stylist-app-hushs-projects-a0bb209d.vercel.app/embed#title=Seoul+Coat&brief=ivory+wool+coat"
+  sandbox="allow-scripts allow-same-origin allow-downloads allow-forms allow-popups"
+  allow="clipboard-write" style="width:100%;height:80dvh;border:0"></iframe>
+```
+
+Serve ASH on its own trusted origin. Use URLSearchParams for optional public catalog fields in the fragment. Keep names, fit profiles, customer identifiers and tokens out of links. Browsers can partition or block third-party storage, so download important sketches before closing the drawer. No extra ASH environment variable is required.

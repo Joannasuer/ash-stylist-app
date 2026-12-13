@@ -4,7 +4,7 @@ import { Credit } from "../components/layout/Connections";
 import { useApp } from "../context/AppContext";
 import { interpret, titleOf, advice } from "../services/stylist";
 import { atelierBrand } from "../config/brand.config";
-import logo from "../assets/ash-logo.png";
+import logo from "../assets/ash-mark.svg";
 import { useState, useRef, useEffect, useCallback } from "react";
 import {
   Send,
@@ -25,24 +25,16 @@ import {
   ChevronLeft,
 } from "lucide-react";
 
-const injectFonts = () => {
-  if (document.getElementById("ash-gf")) return;
-  const l = document.createElement("link");
-  l.id = "ash-gf";
-  l.rel = "stylesheet";
-  l.href =
-    "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=DM+Sans:wght@300;400;500;600&display=swap";
-  document.head.appendChild(l);
-};
+import { useTheme } from "../context/Theme";
 
 const ASH_LOGO = logo;
-const serif = "'Cormorant Garamond', Georgia, serif";
-const sans = "'DM Sans', system-ui, sans-serif";
+const serif = "'Cormorant Garamond Variable', Georgia, serif";
+const sans = "'DM Sans Variable', system-ui, sans-serif";
 const uid = () =>
   globalThis.crypto?.randomUUID?.() ||
   Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
 const STORAGE_KEY = "ash_convos_v5";
-const THEME_KEY = "ash_theme";
+
 const EMAIL_KEY = "ash_member_email";
 
 const isEmbedded = (() => {
@@ -127,43 +119,7 @@ async function askAsh(msg, profile, history, signal) {
   return result.local ? null : result;
 }
 
-const THEMES = {
-  day: {
-    bg: "#FAFAF8",
-    surf: "#FFFFFF",
-    sb: "#F4F0EA",
-    bdr: "#E5E1DB",
-    txt: "#1A1714",
-    mid: "#6B6560",
-    fnt: "#A09890",
-    acc: "#C41E1E",
-    accBg: "rgba(196,30,30,0.07)",
-    uBg: "#1A1714",
-    uFg: "#FAFAF8",
-    shd: "0 1px 10px rgba(0,0,0,0.06)",
-    toggleBg: "#E8E4DC",
-    toggleDot: "#1A1714",
-  },
-  night: {
-    bg: "#0C0B09",
-    surf: "#141310",
-    sb: "#181614",
-    bdr: "#2C2820",
-    txt: "#EDE8E0",
-    mid: "#8A8278",
-    fnt: "#48443E",
-    acc: "#E03A3A",
-    accBg: "rgba(224,58,58,0.12)",
-    uBg: "#EDE8E0",
-    uFg: "#0C0B09",
-    shd: "0 1px 16px rgba(0,0,0,0.5)",
-    toggleBg: "#2C2820",
-    toggleDot: "#EDE8E0",
-  },
-};
-
 const makeCss = (C) => `
-  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=DM+Sans:wght@300;400;500;600&display=swap');
   @keyframes msgUp  { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
   @keyframes fadeIn { from{opacity:0} to{opacity:1} }
   @keyframes slideR { from{transform:translateX(110%)} to{transform:translateX(0)} }
@@ -280,7 +236,7 @@ function MD({ text, C }) {
             >
               <span
                 style={{
-                  color: C.acc,
+                  color: "var(--ash-link)",
                   flexShrink: 0,
                   fontSize: 9,
                   marginTop: 5,
@@ -532,7 +488,7 @@ function EmailGate({ onClose, onUnlock, C, isDark }) {
                 fontFamily: serif,
                 fontStyle: "italic",
                 fontSize: 15,
-                color: C.acc,
+                color: "var(--ash-link)",
                 marginBottom: 16,
               }}
             >
@@ -590,7 +546,7 @@ function EmailGate({ onClose, onUnlock, C, isDark }) {
                   style={{
                     fontFamily: sans,
                     fontSize: 11,
-                    color: C.acc,
+                    color: "var(--ash-link)",
                     marginTop: -4,
                   }}
                 >
@@ -785,7 +741,7 @@ function PCard({ p, C, select }) {
               fontFamily: sans,
               fontWeight: 600,
               fontSize: 13,
-              color: C.acc,
+              color: "var(--ash-link)",
             }}
           >
             ${p.price}
@@ -945,7 +901,7 @@ function SidebarPanel({
               fontFamily: serif,
               fontWeight: 600,
               fontSize: 12,
-              color: C.acc,
+              color: "var(--ash-link)",
               letterSpacing: ".12em",
             }}
           >
@@ -963,7 +919,7 @@ function SidebarPanel({
               borderRadius: 6,
               width: 22,
               height: 22,
-              color: C.acc,
+              color: "var(--ash-link)",
             }}
           >
             <Plus size={10} />
@@ -1153,6 +1109,7 @@ function SidebarPanel({
 }
 
 function Message({
+  onSketch,
   retry,
   msg,
   onRegen,
@@ -1257,7 +1214,7 @@ function Message({
               fontFamily: sans,
               fontSize: 10,
               fontWeight: 600,
-              color: C.acc,
+              color: "var(--ash-link)",
               textTransform: "uppercase",
               letterSpacing: ".08em",
               cursor: "pointer",
@@ -1266,19 +1223,30 @@ function Message({
             <Sparkles size={10} /> View Look: {msg.look.title}
           </button>
         )}
-        {isAsh && msg.id !== "init" && (
+        {isAsh && (msg.id !== "init" || msg.design) && (
           <button
             className="a-ch"
             style={{
               margin: "8px 0 0 6px",
               fontSize: 12,
-              color: C.acc,
-              textDecoration: "underline",
+              background: C.acc,
+              color: "#121417",
+              fontWeight: 600,
+              borderRadius: 40,
+              padding: "7px 14px",
             }}
             onClick={() =>
-              navigate("/sketch", {
-                state: { brief: msg.brief || msg.content, design: msg.design },
-              })
+              onSketch
+                ? onSketch({
+                    brief: msg.brief || msg.content,
+                    design: msg.design,
+                  })
+                : navigate("/sketch", {
+                    state: {
+                      brief: msg.brief || msg.content,
+                      design: msg.design,
+                    },
+                  })
             }
           >
             Sketch This Look
@@ -1336,18 +1304,8 @@ function Message({
   );
 }
 
-export default function ChatPage() {
-  useEffect(() => {
-    injectFonts();
-  }, []);
-
-  const [isDark, setIsDark] = useState(() => {
-    try {
-      return localStorage.getItem(THEME_KEY) === "night";
-    } catch {
-      return false;
-    }
-  });
+export default function ChatPage({ widget, piece, onSketch }) {
+  const { isDark, toggleTheme, C } = useTheme();
   const [memberEmail, setMemberEmail] = useState(() => {
     try {
       return localStorage.getItem(EMAIL_KEY) || "";
@@ -1357,23 +1315,22 @@ export default function ChatPage() {
   });
   const [showGate, setShowGate] = useState(false);
 
-  const C = isDark ? THEMES.night : THEMES.day;
   const CSS = makeCss(C);
-
-  const toggleTheme = () => {
-    const next = !isDark;
-    setIsDark(next);
-    try {
-      localStorage.setItem(THEME_KEY, next ? "night" : "day");
-    } catch {}
-  };
-
-  const INIT = {
-    role: "assistant",
-    content:
-      "Darling, I'm Ash. Let's make you look dangerous. What's the occasion?",
-    id: "init",
-  };
+  const INIT = piece
+    ? {
+        role: "assistant",
+        id: "init",
+        content:
+          piece.styling || advice(piece.brief, interpret(piece.brief), 0),
+        brief: piece.brief,
+        design: interpret(piece.brief),
+      }
+    : {
+        role: "assistant",
+        content:
+          "Darling, I'm Ash. Let's make you look dangerous. What's the occasion?",
+        id: "init",
+      };
   const [convos, setConvos] = useState(() => db.load());
   const location = useLocation();
   const resume = convos.find((c) => c.id === location.state?.resume);
@@ -1472,7 +1429,14 @@ export default function ChatPage() {
     const timer = setTimeout(() => controller.abort(), 12000);
     try {
       const r = await askAsh(
-        list.at(-2).content,
+        piece
+          ? "Style this TFH piece: " +
+              piece.title +
+              " (" +
+              piece.brief +
+              "). " +
+              list.at(-2).content
+          : list.at(-2).content,
         profile,
         prior,
         controller.signal,
@@ -1651,7 +1615,7 @@ export default function ChatPage() {
   const display = msgs;
   const isMember = !!memberEmail;
 
-  const topOffset = isEmbedded ? 0 : 64;
+  const topOffset = widget || isEmbedded ? 0 : 64;
   return (
     <div
       className="chat-frame"
@@ -1742,7 +1706,7 @@ export default function ChatPage() {
                   width: 28,
                   height: 28,
                   borderRadius: 7,
-                  color: C.acc,
+                  color: "var(--ash-link)",
                   background: C.accBg,
                   border: `1px solid ${C.acc}35`,
                 }}
@@ -1758,7 +1722,7 @@ export default function ChatPage() {
                     fontFamily: sans,
                     fontSize: 9,
                     fontWeight: 700,
-                    color: C.acc,
+                    color: "var(--ash-link)",
                     letterSpacing: ".12em",
                     textTransform: "uppercase",
                   }}
@@ -1768,7 +1732,7 @@ export default function ChatPage() {
               ) : (
                 <button
                   onClick={() => setShowGate(true)}
-                  style={{ fontSize: 11, color: C.acc }}
+                  style={{ fontSize: 11, color: "var(--ash-link)" }}
                 >
                   Save history
                 </button>
@@ -1813,8 +1777,8 @@ export default function ChatPage() {
         >
           {isWelcome && (
             <div
-              className="a-fade"
-              style={{ textAlign: "center", marginBottom: 32 }}
+              className="a-fade ash-welcome"
+              style={{ textAlign: "center", marginBottom: widget ? 10 : 32 }}
             >
               <div
                 style={{
@@ -1837,15 +1801,15 @@ export default function ChatPage() {
               <div
                 style={{
                   fontFamily: serif,
-                  fontWeight: 300,
-                  fontSize: 28,
+                  fontWeight: 500,
+                  fontSize: widget ? 27 : 44,
                   color: C.txt,
                   letterSpacing: ".02em",
                   lineHeight: 1.2,
                   marginBottom: 6,
                 }}
               >
-                Style starts here.
+                {piece?.title || "Style starts here."}
               </div>
               <div
                 style={{
@@ -1871,6 +1835,7 @@ export default function ChatPage() {
                 <Message
                   retry={() => enhance(msgs, activeId)}
                   msg={m}
+                  onSketch={onSketch}
                   onRegen={regen}
                   onLook={setLookbook}
                   isLast={i === lastAshI}
@@ -2067,7 +2032,7 @@ export default function ChatPage() {
                       height: 32,
                       borderRadius: 9,
                       background: C.accBg,
-                      color: C.acc,
+                      color: "var(--ash-link)",
                       flexShrink: 0,
                     }}
                   >

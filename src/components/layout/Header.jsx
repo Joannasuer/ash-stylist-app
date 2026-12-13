@@ -3,6 +3,7 @@ import { Heart, Menu, ShoppingBag, X, Search, User, Ruler } from "lucide-react";
 import { useApp } from "../../context/AppContext";
 import { Credit, Switcher } from "./Connections";
 import { Boundary } from "../ui/Recovery";
+import { Mode } from "../../context/Theme";
 import AppLogo from "../ui/AppLogo";
 import FitProfileModal from "../features/FitProfileModal";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -40,8 +41,8 @@ const Header = () => {
               onClick={() => navigate("/")}
             >
               <AppLogo className="w-8 h-8" />
-              <span className="font-black text-2xl tracking-tighter">
-                ᴀꜱʜ ✗
+              <span className="font-serif font-semibold text-3xl tracking-tight">
+                ASH
               </span>
             </button>
           </div>
@@ -71,6 +72,11 @@ const Header = () => {
 
           {/* Right Icons */}
           <div className="ash-icons flex items-center gap-4 text-gray-500">
+            {!isActive("/chat") && (
+              <Boundary>
+                <Mode />
+              </Boundary>
+            )}
             <button
               onClick={() => setShowFitModal(true)}
               className="hidden lg:flex items-center gap-1 text-xs font-bold uppercase tracking-widest hover:text-black"

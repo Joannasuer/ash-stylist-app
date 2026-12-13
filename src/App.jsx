@@ -1,10 +1,12 @@
-import logo from "./assets/ash-logo.png";
+import logo from "./assets/ash-mark.svg";
 import React, { useState, useEffect } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { Boundary } from "./components/ui/Recovery";
 import { Shopper, Credit } from "./components/layout/Connections";
 import { useLocation, Navigate } from "react-router-dom";
 import Header from "./components/layout/Header";
+import Embed from "./pages/Embed";
+import { ThemeProvider } from "./context/Theme";
 import Home from "./pages/Home";
 import ChatPage from "./pages/ChatPage";
 import SketchPage from "./pages/SketchPage";
@@ -14,7 +16,7 @@ import { AuthProvider } from "./context/AuthContext";
 import InterrogationModal from "./components/features/InterrogationModal";
 
 // Detect if running inside Shopify iframe — if so, hide the React header
-const isEmbedded = (() => {
+const framed = (() => {
   try {
     return window.self !== window.top;
   } catch {
@@ -24,6 +26,8 @@ const isEmbedded = (() => {
 
 const AppContent = () => {
   const location = useLocation();
+  const isEmbedded =
+    framed || location.pathname.replace(/\/$/, "") === "/embed";
   const [isScrolled, setIsScrolled] = useState(false);
   const { showSizeModal, setShowSizeModal } = useApp();
 
@@ -67,6 +71,7 @@ const AppContent = () => {
         <Boundary key={location.key}>
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/embed" element={<Embed />} />
             <Route path="/chat" element={<ChatPage />} />
             <Route path="/sketch" element={<SketchPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
@@ -85,9 +90,11 @@ const AppContent = () => {
 const App = () => (
   <AuthProvider>
     <AppProvider>
-      <Router>
-        <AppContent />
-      </Router>
+      <ThemeProvider>
+        <Router>
+          <AppContent />
+        </Router>
+      </ThemeProvider>
     </AppProvider>
   </AuthProvider>
 );

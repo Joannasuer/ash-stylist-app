@@ -132,4 +132,17 @@ with sync_playwright() as pw:
     page.wait_for_selector('text=An ivory wool jacket')
     print('All category tiles, start styling, saved history, model response and chat return passed')
     assert not problems,problems
+    page.goto('http://127.0.0.1:4297/embed')
+    page.wait_for_selector('.chat-frame')
+    assert not page.locator('header').count()
+    click('button[title="Night mode"]')
+    page.reload()
+    page.wait_for_selector('button[title="Day mode"]')
+    assert loc('.chat-frame').evaluate('e=>getComputedStyle(e).backgroundColor')=='rgb(18, 20, 23)'
+    go('/sketch')
+    click('button[title="Day mode"]')
+    go('/')
+    assert page.locator('html').get_attribute('data-mode')=='day'
+    assert not problems,problems
+    print('Standalone embed and shared persistent palette passed')
     b.close()
