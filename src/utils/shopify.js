@@ -1,3 +1,4 @@
+import { PRODUCT_DATABASE } from "./constants";
 const SHOPIFY_DOMAIN = import.meta.env.VITE_SHOPIFY_DOMAIN;
 const SHOPIFY_STOREFRONT_TOKEN = import.meta.env.VITE_SHOPIFY_STOREFRONT_TOKEN;
 
@@ -136,7 +137,7 @@ export async function createShopifyCheckout(lineItems) {
 }
 
 export async function syncProductsWithDatabase(products) {
-  const { PRODUCT_DATABASE } = await import('./constants');
+
 
   if (!products || products.length === 0) {
     return PRODUCT_DATABASE;

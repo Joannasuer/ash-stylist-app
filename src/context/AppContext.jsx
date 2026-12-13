@@ -1,21 +1,32 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { supabase } from "../utils/supabase";
- 
+import React, { createContext, useContext, useState, useEffect } from "react";
+import { useAuth } from "./AuthContext";
+function picks(key) {
+  try {
+    const rows = JSON.parse(localStorage.getItem("ash-picks"))?.[key];
+    return Array.isArray(rows)
+      ? rows.filter(
+          (x) => x && typeof x.name === "string" && Number.isFinite(+x.price),
+        )
+      : [];
+  } catch {
+    return [];
+  }
+}
 
 const AppContext = createContext();
 
 export const AppProvider = ({ children }) => {
   // --- STATE ---
   const [user, setUser] = useState(null);
-  const [userProfile, setUserProfile] = useState(null); 
-  const [cart, setCart] = useState([]);
-  const [closet, setCloset] = useState([]);
+  const [userProfile, setUserProfile] = useState(null);
+  const [cart, setCart] = useState(() => picks("cart"));
+  const [closet, setCloset] = useState(() => picks("closet"));
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
-  
+
   // MODALS
-  const [showFitModal, setShowFitModal] = useState(false); 
+  const [showFitModal, setShowFitModal] = useState(false);
   const [showSizeModal, setShowSizeModal] = useState(false);
-  const [showInterrogation, setShowInterrogation] = useState(false); 
+  const [showInterrogation, setShowInterrogation] = useState(false);
 
   // STYLING DATA
   const [suggestedLook, setSuggestedLook] = useState(null);
@@ -23,47 +34,22 @@ export const AppProvider = ({ children }) => {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [tryOnProduct, setTryOnProduct] = useState(null);
 
-  // --- LOGIN LOGIC (THE BRIDGE) ---
+  const [panel, setPanel] = useState("");
+  const { session } = useAuth();
   useEffect(() => {
-    // 1. Check for Real Login (Supabase)
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session?.user) {
-        setUser(session.user);
-        setUserProfile({ isVIP: true }); // Supabase user is VIP
-      } else {
-        // 🟢 2. THE BRIDGE: Check if Shopify sent us a user via URL
-        if (typeof window !== 'undefined') {
-            const params = new URLSearchParams(window.location.search);
-            const shopifyEmail = params.get('email');
-            const shopifyName = params.get('name');
-    
-            if (shopifyEmail) {
-              console.log("Bridge Connected: User from Shopify found:", shopifyEmail);
-              // Create a "Virtual User" so Ash knows who they are
-              setUser({ 
-                email: shopifyEmail, 
-                user_metadata: { full_name: shopifyName },
-                id: 'shopify_guest' 
-              });
-              setUserProfile({ isVIP: true }); // Assume Shopify users are VIPs
-              setShowInterrogation(false); // Close the lock screen
-            }
-        }
-      }
-    });
-
-    // 3. Listen for Magic Link clicks (Standard Supabase Login)
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session?.user) {
-        setUser(session.user);
-        setUserProfile({ isVIP: true });
-        setShowInterrogation(false);
-      }
-    });
-
-    return () => subscription.unsubscribe();
-  }, []);
-
+    const email = new URLSearchParams(location.search).get("email");
+    setUser(session?.user || (email ? { email, id: "shopify_guest" } : null));
+  }, [session]);
+  const [storageIssue, issue] = useState(false);
+  function persist() {
+    try {
+      localStorage.setItem("ash-picks", JSON.stringify({ cart, closet }));
+      issue(false);
+    } catch {
+      issue(true);
+    }
+  }
+  useEffect(persist, [cart, closet]);
   // --- ACTIONS ---
   const toggleMobileNav = () => setIsMobileNavOpen(!isMobileNavOpen);
 
@@ -71,31 +57,59 @@ export const AppProvider = ({ children }) => {
     if (!product) return;
     setCloset((prev) => {
       const exists = prev.find((item) => item.id === product.id);
-      return exists ? prev.filter((i) => i.id !== product.id) : [...prev, product];
+      return exists
+        ? prev.filter((i) => i.id !== product.id)
+        : [...prev, product];
     });
   };
 
   const addToCart = (product) => {
     setCart((prev) => [...prev, product]);
-    alert("Added to Cart!");
+    setPanel("Bag");
   };
 
   const value = {
-    user, 
-    userProfile, setUserProfile, 
-    cart, addToCart,
-    closet, toggleCloset,
-    isMobileNavOpen, toggleMobileNav,
-    showFitModal, setShowFitModal,
-    showSizeModal, setShowSizeModal,
-    showInterrogation, setShowInterrogation,
-    suggestedLook, setSuggestedLook,
-    hasSkippedProfile, setHasSkippedProfile,
-    selectedProduct, setSelectedProduct,
-    tryOnProduct, setTryOnProduct
+    user,
+    userProfile,
+    setUserProfile,
+    cart,
+    setCart,
+    addToCart,
+    panel,
+    setPanel,
+    closet,
+    toggleCloset,
+    isMobileNavOpen,
+    toggleMobileNav,
+    showFitModal,
+    setShowFitModal,
+    showSizeModal,
+    setShowSizeModal,
+    showInterrogation,
+    setShowInterrogation,
+    suggestedLook,
+    setSuggestedLook,
+    hasSkippedProfile,
+    setHasSkippedProfile,
+    selectedProduct,
+    setSelectedProduct,
+    tryOnProduct,
+    setTryOnProduct,
   };
 
-  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+  return (
+    <AppContext.Provider value={value}>
+      {storageIssue && (
+        <div
+          role="alert"
+          className="fixed bottom-1 left-1 z-[400] bg-white p-3"
+        >
+          Session only. <button onClick={persist}>Retry</button>
+        </div>
+      )}
+      {children}
+    </AppContext.Provider>
+  );
 };
 
 // 🟢 CRITICAL EXPORT (This fixes the build error)

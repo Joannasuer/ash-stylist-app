@@ -18,7 +18,6 @@ export const PRODUCT_DATABASE = [
     price: "180.00",
     currency: "USD",
     image: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=500&auto=format&fit=crop",
-    link: "https://your-shop.com/products/dress",
     description: "Black silk, open back."
   },
   {
@@ -27,7 +26,6 @@ export const PRODUCT_DATABASE = [
     price: "250.00",
     currency: "USD",
     image: "https://images.unsplash.com/photo-1548624149-f32144679638?w=500&auto=format&fit=crop",
-    link: "https://your-shop.com/products/blazer",
     description: "Oversized, sharp shoulders."
   },
   {
@@ -36,7 +34,6 @@ export const PRODUCT_DATABASE = [
     price: "300.00",
     currency: "USD",
     image: "https://images.unsplash.com/photo-1548624313-0396c75e4b1a?w=500&auto=format&fit=crop",
-    link: "https://your-shop.com/products/pants",
     description: "High waisted, vegan leather."
   }
 ];

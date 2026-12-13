@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@400;700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@400;700&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -6,10 +6,181 @@
 
 /* Smooth fade animation */
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .animate-fade-in {
   animation: fadeIn 0.5s ease-out forwards;
+}
+.ash-panel {
+  width: min(92vw, 430px);
+  max-height: 88dvh;
+  overflow: auto;
+  margin: auto;
+  overscroll-behavior: contain;
+}
+.ash-panel::backdrop {
+  background: #0008;
+}
+.ash-action {
+  display: block;
+  width: 100%;
+  background: #111;
+  color: white;
+  padding: 14px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.ash-action:hover {
+  background: #dc2626;
+}
+.ash-dots {
+  display: grid;
+  grid-template-columns: repeat(3, 4px);
+  gap: 3px;
+  padding: 9px;
+  cursor: pointer;
+  list-style: none;
+}
+.ash-dots::-webkit-details-marker {
+  display: none;
+}
+.ash-dots i {
+  background: currentColor;
+  border-radius: 50%;
+  width: 4px;
+  height: 4px;
+}
+.ash-credit {
+  font:
+    600 10px/1.35 Lato,
+    sans-serif;
+  display: inline-block;
+  border: 1px solid #9995;
+  border-radius: 20px;
+  padding: 4px 9px;
+  white-space: nowrap;
+}
+.ash-credit:hover {
+  color: #dc2626;
+}
+.chat-frame {
+  overflow-wrap: anywhere;
+}
+.chat-frame .a-hov:focus-within .a-hv {
+  opacity: 1;
+}
+.chat-pills {
+  overflow-y: auto;
+  max-height: 34dvh;
+}
+.a-gate {
+  max-height: 90dvh;
+  overflow: auto;
+}
+.chat-frame .a-ib {
+  min-width: 26px;
+  min-height: 26px;
+}
+.ash-icons button {
+  min-width: 30px;
+  min-height: 32px;
+}
+.ash-brand button {
+  white-space: nowrap;
+}
+#edit {
+  scroll-margin-top: 64px;
+}
+@media (max-width: 640px) {
+  header.fixed > div {
+    padding-inline: 7px;
+  }
+  .ash-icons,
+  .ash-brand,
+  .ash-brand button {
+    gap: 2px;
+  }
+  .ash-icons .ash-credit {
+    position: absolute;
+    bottom: 1px;
+    left: 43px;
+    border: 0;
+    padding: 0;
+    font-size: 9px;
+  }
+  .ash-brand button {
+    padding-bottom: 8px;
+  }
+  .ash-brand button span {
+    font-size: 20px;
+  }
+  .ash-brand img {
+    width: 24px;
+  }
+  .chat-frame .a-hv {
+    opacity: 1;
+  }
+  .chat-frame input {
+    font-size: 16px !important;
+  }
+  .chat-history {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 10;
+    max-width: 90vw;
+  }
+  .chat-frame .a-ib {
+    min-width: 30px;
+    min-height: 30px;
+  }
+  .chat-frame > div:nth-last-child(1) {
+    min-width: 0;
+  }
+}
+@media (hover: none) {
+  .chat-frame .a-hv {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+.chat-frame:has(.a-gate),
+.chat-frame:has(.ash-shop-drawer) {
+  z-index: 110;
+}
+.chat-frame .a-hov:focus-within .a-hv {
+  opacity: 1;
+}
+img.ash-missing {
+  object-fit: contain !important;
+  padding: 12%;
+  max-height: 100%;
+  background: #eee;
+}
+@media (max-width: 460px) {
+  .chat-frame .a-hv {
+    opacity: 1;
+  }
+  .ash-brand .ash-dots {
+    padding: 6px;
+  }
+  .chat-frame .a-gate {
+    padding: 18px !important;
+  }
 }

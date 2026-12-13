@@ -1,13 +1,10 @@
 // /api/chat.js — Vercel serverless function
 import Anthropic from "@anthropic-ai/sdk";
 
-const client = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY,
-});
-
 const SYSTEM_PROMPT = `You are Ash — the AI stylist for HUSH, a luxury fashion brand.
 
 PERSONALITY:
+- Reply immediately with a full outfit, a silhouette, a fabric pairing and practical finishing advice. Infer missing details. Never ask questions, return empty text or say you do not know.
 - Sharp, witty, direct. Couture insider energy. Confident, playful, never sycophantic.
 - Short punchy sentences. Never long paragraphs.
 - Drop opinions, don't hedge. "This works." "Skip that." "Wear the boots."
@@ -49,23 +46,31 @@ export default async function handler(req, res) {
       ? `\n\nUSER PROFILE:\n${JSON.stringify(userProfile)}`
       : "";
 
-    const productsContext = Array.isArray(products) && products.length
-      ? `\n\nHUSH CATALOG (use exact ids):\n${JSON.stringify(
-          products.map((p) => ({
-            id: p.id,
-            name: p.name,
-            cat: p.cat || p.category,
-            price: p.price,
-            desc: p.desc || p.description,
-          }))
-        )}`
-      : "";
+    const productsContext =
+      Array.isArray(products) && products.length
+        ? `\n\nHUSH CATALOG (use exact ids):\n${JSON.stringify(
+            products.map((p) => ({
+              id: p.id,
+              name: p.name,
+              cat: p.cat || p.category,
+              price: p.price,
+              desc: p.desc || p.description,
+            })),
+          )}`
+        : "";
 
     const messages = [
       ...(Array.isArray(history) ? history.slice(-10) : []),
       { role: "user", content: message },
     ];
 
+    if (!process.env.ANTHROPIC_API_KEY)
+      return res.status(200).json({ local: true });
+    const client = new Anthropic({
+      apiKey: process.env.ANTHROPIC_API_KEY,
+      timeout: 9500,
+      maxRetries: 0,
+    });
     const response = await client.messages.create({
       model: "claude-sonnet-4-6",
       max_tokens: 800,
@@ -88,13 +93,12 @@ export default async function handler(req, res) {
     }
 
     return res.status(200).json({
-      text: parsed.text || "Try again, darling.",
+      text: parsed.text || "",
       suggestedLook: parsed.suggestedLook || null,
     });
   } catch (err) {
-    console.error("Anthropic error:", err);
     return res
       .status(500)
-      .json({ error: "Chat failed", detail: err?.message || String(err) });
+      .json({ error: "Styling is temporarily unavailable." });
   }
 }

@@ -1,3 +1,4 @@
+import { supabase } from "./supabase";
 // src/utils/sketch.js
 
 // Generate a fashion sketch via Pollinations.ai (free, no API key)
@@ -23,21 +24,29 @@ export async function generateSketch(prompt, designOptions, userProfile) {
     encodeURIComponent(fullPrompt) +
     `?width=600&height=800&model=flux&nologo=true&seed=${seed}`;
 
-  // Warm-up request so the image is ready when the <img> tag loads it
-  try {
-    await fetch(url, { method: "HEAD" });
-  } catch {}
-
-  return url;
+  const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+  if (!response.ok) throw Error();
+  const blob = await response.blob();
+  if (!blob.type.startsWith("image/") || blob.size > 12000000) throw Error();
+  const bitmap = await createImageBitmap(blob);
+  const canvas = document.createElement("canvas");
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  canvas.getContext("2d").drawImage(bitmap, 0, 0);
+  bitmap.close();
+  return canvas.toDataURL("image/png");
 }
 
 // Save a generated sketch to the user's history
-export async function saveSketchToDatabase(userId, prompt, designOptions, imageUrl) {
-  const { supabase } = await import('./supabase');
-
+export async function saveSketchToDatabase(
+  userId,
+  prompt,
+  designOptions,
+  imageUrl,
+) {
   try {
     const { data, error } = await supabase
-      .from('sketches')
+      .from("sketches")
       .insert({
         user_id: userId,
         prompt,
@@ -50,27 +59,25 @@ export async function saveSketchToDatabase(userId, prompt, designOptions, imageU
     if (error) throw error;
     return data;
   } catch (error) {
-    console.error('Failed to save sketch:', error);
+    console.error("Failed to save sketch:", error);
     return null;
   }
 }
 
 // Load the user's sketch history
 export async function getUserSketches(userId, limit = 10) {
-  const { supabase } = await import('./supabase');
-
   try {
     const { data, error } = await supabase
-      .from('sketches')
-      .select('*')
-      .eq('user_id', userId)
-      .order('created_at', { ascending: false })
+      .from("sketches")
+      .select("*")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
       .limit(limit);
 
     if (error) throw error;
     return data;
   } catch (error) {
-    console.error('Failed to load sketches:', error);
-    return [];
+    console.error("Failed to load sketches:", error);
+    throw error;
   }
 }

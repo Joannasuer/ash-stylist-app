@@ -1,11 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { createClient } from '@supabase/supabase-js';
-
-// Connect to Supabase using the keys from your .env file
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-export const supabase = createClient(supabaseUrl, supabaseKey);
-
+import React, { createContext, useContext, useState, useEffect } from "react";
+import { supabase } from "../utils/supabase";
+export { supabase };
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
@@ -14,15 +9,23 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // 1. Check if user is already logged in
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      if (session) fetchProfile(session.user.id);
-      else setLoading(false);
-    });
+    if (!supabase) {
+      setLoading(false);
+      return;
+    }
+    supabase.auth
+      .getSession()
+      .then(({ data: { session } }) => {
+        setSession(session);
+        if (session) fetchProfile(session.user.id);
+        else setLoading(false);
+      })
+      .catch(() => setLoading(false));
 
     // 2. Listen for login events
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
       if (session) fetchProfile(session.user.id);
       else {
@@ -36,10 +39,14 @@ export const AuthProvider = ({ children }) => {
 
   const fetchProfile = async (userId) => {
     try {
-      const { data } = await supabase.from('profiles').select('*').eq('id', userId).single();
+      const { data } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", userId)
+        .single();
       if (data) setUserProfile(data);
     } catch (error) {
-      console.error('Error fetching profile:', error);
+      console.error("Error fetching profile:", error);
     } finally {
       setLoading(false);
     }
@@ -51,11 +58,11 @@ export const AuthProvider = ({ children }) => {
     if (error) throw error;
 
     // 2. Add to Klaviyo (Securely via your API folder)
-    fetch('/api/subscribe', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, source: 'VIP Modal' }),
-    }).catch(err => console.error("Klaviyo sync warning:", err));
+    fetch("/api/subscribe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, source: "VIP Modal" }),
+    }).catch((err) => console.error("Klaviyo sync warning:", err));
   };
 
   const saveProfile = async (profileData) => {
@@ -68,7 +75,7 @@ export const AuthProvider = ({ children }) => {
       updated_at: new Date(),
     };
 
-    const { error } = await supabase.from('profiles').upsert(updates);
+    const { error } = await supabase.from("profiles").upsert(updates);
     if (error) throw error;
     setUserProfile(updates);
   };
@@ -78,7 +85,16 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ session, userProfile, loginWithMagicLink, saveProfile, logout, loading }}>
+    <AuthContext.Provider
+      value={{
+        session,
+        userProfile,
+        loginWithMagicLink,
+        saveProfile,
+        logout,
+        loading,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
