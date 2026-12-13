@@ -36,7 +36,7 @@ Open `/embed` for a header-free stylist with the same chat, theme control and sk
 
 ```html
 <iframe title="ASH couture studio" referrerpolicy="origin"
-  src="https://ash-stylist-app-hushs-projects-a0bb209d.vercel.app/embed#title=Seoul+Coat&brief=ivory+wool+coat"
+  src="https://ash.timeforhush.com/embed#title=Seoul+Coat&brief=ivory+wool+coat"
   sandbox="allow-scripts allow-same-origin allow-downloads allow-forms allow-popups"
   allow="clipboard-write" style="width:100%;height:80dvh;border:0"></iframe>
 ```
