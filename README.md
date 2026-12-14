@@ -12,9 +12,9 @@ To repeat the interaction checks, install Python Playwright and Chromium with `p
 
 ## Official badge
 
-The [ASH master SVG](public/brand/ash-logo.svg) supplies the header and chat. The tab and app icons use the original [branch-H](src/assets/ash-mark.svg) on a dark circle with transparent corners. The home button displays the badge at 72 × 36 CSS pixels. The Powered by HUSH link sits beside it and moves directly underneath at widths of 520px or less.
+The [original branch-H](src/assets/ash-mark.svg) appears with the serif ASH name in the header and within the circular welcome badge in chat. Tabs and app launchers use a bolder, full-size orange branch-H with a transparent background. The Powered by HUSH link sits beside it and moves directly underneath at widths of 520px or less.
 
-After editing the branch-H or circle, use the Chromium setup above and run `python scripts/badge.py` from the repository root. Bump icon versions in index.html and public/manifest.webmanifest, update scripts/check.py and commit the regenerated files in public. Run the build and interaction checks. No new credentials are needed. If an installed shortcut retains the old icon, remove and re-add that shortcut.
+After editing the branch-H, use the Chromium setup above and run `python scripts/badge.py` from the repository root. Bump icon versions in index.html and public/manifest.webmanifest, update scripts/check.py and commit the regenerated files in public. Run the build and interaction checks. No new credentials are needed. If an installed shortcut retains the old icon, remove and re-add that shortcut.
 
 ## Pages
 

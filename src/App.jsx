@@ -1,4 +1,4 @@
-import { ashLogo as logo } from "./config/brand.config";
+import logo from "./assets/ash-mark.svg";
 import React, { useState, useEffect } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { Boundary } from "./components/ui/Recovery";

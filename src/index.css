@@ -104,14 +104,16 @@
 }
 .ash-lockup img {
   display: block;
-  width: 72px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
 }
 @media (max-width: 520px) {
   .ash-lockup {
     flex-direction: column;
     gap: 2px;
   }
+  .ash-lockup button { gap: 3px; }
+  .ash-lockup button span { font-size: 22px; line-height: 26px; }
   .ash-lockup .ash-credit {
     font-size: 9px;
     border: 0;
@@ -321,8 +323,7 @@ main button.font-bold.py-4 {
 }
 
 .ash-welcome > div:first-child {
-  width: 84px;
-  margin: 0 auto 12px;
+  background: var(--ash-accBg);
 }
 .chat-pills .a-ch:hover {
   border-color: var(--ash-acc) !important;

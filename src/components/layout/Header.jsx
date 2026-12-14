@@ -35,8 +35,9 @@ const Header = () => {
               <Switcher />
             </Boundary>
             <div className="ash-lockup">
-              <button aria-label="ASH home" onClick={() => navigate("/")}>
-                <AppLogo />
+              <button className="flex items-center gap-2" aria-label="ASH home" onClick={() => navigate("/")}>
+                <AppLogo className="w-8 h-8" />
+                <span className="font-serif font-semibold text-3xl tracking-tight">ASH</span>
               </button>
               <Credit />
             </div>

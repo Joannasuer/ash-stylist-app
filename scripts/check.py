@@ -22,9 +22,10 @@ with sync_playwright() as pw:
             assert page.evaluate('document.documentElement.scrollWidth')==w,(page.url,w)
             assert page.evaluate('document.querySelector("header").scrollWidth')<=w,(page.url,w,'header')
             badge=loc("header .ash-lockup img")
-            assert badge.get_attribute("src")=="/brand/ash-logo.svg"
+            assert badge.evaluate("el=>el.complete && el.naturalWidth>0")
+            assert loc('.ash-lockup button span').inner_text()=='ASH'
             box=badge.bounding_box()
-            assert (box["width"],box["height"])==(72,36), (w,box)
+            assert (box["width"],box["height"])==(32,32), (w,box)
             assert loc("header .ash-credit").is_visible()
             assert loc(".ash-lockup").evaluate("""el => {
                 const a = el.getBoundingClientRect();
@@ -33,11 +34,11 @@ with sync_playwright() as pw:
             }"""),w
             if w==375:page.screenshot(path='/tmp/test'+page.url.split('/')[-1]+'.jpg')
     go('/')
-    assert page.request.get("http://127.0.0.1:4297/favicon.svg?v=ash-disc-1").body()==open("public/favicon.svg","rb").read()
-    assert loc('link[rel="icon"]').get_attribute('href')=='/favicon.svg?v=ash-disc-1'
-    assert loc('link[rel="apple-touch-icon"]').get_attribute('href')=='/apple-touch-icon.png?v=ash-disc-1'
-    manifest=page.request.get("http://127.0.0.1:4297/manifest.webmanifest?v=ash-disc-1").json()
-    assert [i['src'] for i in manifest['icons']]==['/icon-192.png?v=ash-disc-1','/icon-512.png?v=ash-disc-1']
+    assert page.request.get("http://127.0.0.1:4297/favicon.svg?v=ash-mark-2").body()==open("public/favicon.svg","rb").read()
+    assert loc('link[rel="icon"]').get_attribute('href')=='/favicon.svg?v=ash-mark-2'
+    assert loc('link[rel="apple-touch-icon"]').get_attribute('href')=='/apple-touch-icon.png?v=ash-mark-2'
+    manifest=page.request.get("http://127.0.0.1:4297/manifest.webmanifest?v=ash-mark-2").json()
+    assert [i['src'] for i in manifest['icons']]==['/icon-192.png?v=ash-mark-2','/icon-512.png?v=ash-mark-2']
     widths()
     click('summary')
     assert page.locator('details a').count()==5

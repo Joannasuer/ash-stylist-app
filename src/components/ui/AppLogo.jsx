@@ -1,13 +1,14 @@
-import { ashLogo } from "../../config/brand.config";
+import React from 'react';
+import ashLogo from '../../assets/ash-mark.svg';
 
-export default function AppLogo({ width = 72, className, alt = "ASH" }) {
+const AppLogo = ({ className }) => {
   return (
     <img
       src={ashLogo}
-      alt={alt}
-      width={width}
-      height={width / 2}
-      className={className}
+      alt="Ash Logo"
+      className={`${className} object-contain`}
     />
   );
-}
+};
+
+export default AppLogo;
