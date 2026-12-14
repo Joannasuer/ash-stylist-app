@@ -16,13 +16,28 @@ with sync_playwright() as pw:
         page.goto('http://127.0.0.1:4297'+path)
         page.wait_for_selector('header')
     def widths():
-        for w in [320,375,768,1024,1440]:
+        for w in [320,375,520,521,640,641,768,1024,1440]:
             page.set_viewport_size({'width':w,'height':780})
             page.wait_for_timeout(80)
             assert page.evaluate('document.documentElement.scrollWidth')==w,(page.url,w)
             assert page.evaluate('document.querySelector("header").scrollWidth')<=w,(page.url,w,'header')
+            badge=loc("header .ash-lockup img")
+            assert badge.get_attribute("src")=="/brand/ash-logo.svg"
+            box=badge.bounding_box()
+            assert (box["width"],box["height"])==(72,36), (w,box)
+            assert loc("header .ash-credit").is_visible()
+            assert loc(".ash-lockup").evaluate("""el => {
+                const a = el.getBoundingClientRect();
+                const b = document.querySelector(".ash-icons").getBoundingClientRect();
+                return a.right <= b.left && a.top >= 0 && a.bottom <= 64;
+            }"""),w
             if w==375:page.screenshot(path='/tmp/test'+page.url.split('/')[-1]+'.jpg')
     go('/')
+    assert page.request.get("http://127.0.0.1:4297/favicon.svg").body()==open("public/brand/ash-logo.svg","rb").read()
+    assert loc('link[rel="icon"]').get_attribute('href')=='/favicon.svg'
+    assert loc('link[rel="apple-touch-icon"]').get_attribute('href')=='/apple-touch-icon.png'
+    manifest=page.request.get("http://127.0.0.1:4297/manifest.webmanifest").json()
+    assert [i['src'] for i in manifest['icons']]==['/icon-192.png','/icon-512.png']
     widths()
     click('summary')
     assert page.locator('details a').count()==5

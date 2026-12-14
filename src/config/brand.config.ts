@@ -1,3 +1,5 @@
+export const ashLogo = "/brand/ash-logo.svg";
+
 export const atelierBrand = {
   paper: "#fffdfa",
   ink: "#262823",

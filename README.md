@@ -10,6 +10,12 @@ Use Node 24 and npm. From the repository root run `npm ci`, then `npm run dev`. 
 
 To repeat the interaction checks, install Python Playwright and Chromium with `python -m pip install playwright` and `python -m playwright install chromium`. With the preview running, use `python scripts/check.py`. Optionally set CHROMIUM to an existing executable. The suite blocks external HTTPS and mocks chat responses. It checks widths from 320 to 1440 pixels, the collection and fit forms, all six starters, history, drawer controls, studio selections, persistence, export and recovery.
 
+## Official badge
+
+The [ASH master SVG](public/brand/ash-logo.svg) supplies the header, chat and full-width tab icon. The home button displays the badge at 72 × 36 CSS pixels. The Powered by HUSH link sits beside it and moves directly underneath at widths of 520px or less.
+
+After editing the master, use the Chromium setup above and run `python scripts/badge.py` from the repository root. Commit the regenerated files in public. Run the build and interaction checks. No new credentials are needed. If an installed shortcut retains the old icon, remove and re-add that shortcut.
+
 ## Pages
 
 - **/** opens the original collection. Start Styling opens chat. Minimal, Glam, Street and Avant start distinct conversations. Product cards open details. Save hearts update Closet. Search filters the edit. The bag supports review, subtotal and removal. It is a preview with no charge or checkout. Only configure verified product links. Virtual Try-On is a local comparison overlay with scale, position and opacity controls.

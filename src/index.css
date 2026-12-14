@@ -96,8 +96,27 @@
   min-width: 30px;
   min-height: 32px;
 }
-.ash-brand button {
-  white-space: nowrap;
+.ash-lockup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+.ash-lockup img {
+  display: block;
+  width: 72px;
+  height: 36px;
+}
+@media (max-width: 520px) {
+  .ash-lockup {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .ash-lockup .ash-credit {
+    font-size: 9px;
+    border: 0;
+    padding: 0;
+  }
 }
 #edit {
   scroll-margin-top: 64px;
@@ -107,26 +126,8 @@
     padding-inline: 7px;
   }
   .ash-icons,
-  .ash-brand,
-  .ash-brand button {
+  .ash-brand {
     gap: 2px;
-  }
-  .ash-icons .ash-credit {
-    position: absolute;
-    bottom: 1px;
-    left: 43px;
-    border: 0;
-    padding: 0;
-    font-size: 9px;
-  }
-  .ash-brand button {
-    padding-bottom: 8px;
-  }
-  .ash-brand button span {
-    font-size: 20px;
-  }
-  .ash-brand img {
-    width: 24px;
   }
   .chat-frame .a-hv {
     opacity: 1;
@@ -320,7 +321,8 @@ main button.font-bold.py-4 {
 }
 
 .ash-welcome > div:first-child {
-  background: var(--ash-accBg);
+  width: 84px;
+  margin: 0 auto 12px;
 }
 .chat-pills .a-ch:hover {
   border-color: var(--ash-acc) !important;
@@ -354,12 +356,12 @@ main .ash-welcome {
   }
 }
 .ash-outfit {
-  display:inline-block;
-  width:56px;
-  height:72px;
-  object-fit:contain;
-  background:#f3f3f1;
-  margin:0 12px 4px 0;
-  border-radius:8px;
-  vertical-align:middle;
+  display: inline-block;
+  width: 56px;
+  height: 72px;
+  object-fit: contain;
+  background: #f3f3f1;
+  margin: 0 12px 4px 0;
+  border-radius: 8px;
+  vertical-align: middle;
 }

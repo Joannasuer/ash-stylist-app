@@ -30,21 +30,16 @@ const Header = () => {
     <>
       <header className="fixed top-0 left-0 w-full bg-white z-40 py-4 border-b border-gray-100 h-16 transition-all">
         <div className="max-w-7xl mx-auto px-4 flex items-center justify-between h-full">
-          {/* Logo with Special Text */}
           <div className="ash-brand flex items-center gap-2">
             <Boundary>
               <Switcher />
             </Boundary>
-            <button
-              aria-label="ASH home"
-              className="flex-shrink-0 cursor-pointer flex items-center gap-2"
-              onClick={() => navigate("/")}
-            >
-              <AppLogo className="w-8 h-8" />
-              <span className="font-serif font-semibold text-3xl tracking-tight">
-                ASH
-              </span>
-            </button>
+            <div className="ash-lockup">
+              <button aria-label="ASH home" onClick={() => navigate("/")}>
+                <AppLogo />
+              </button>
+              <Credit />
+            </div>
           </div>
 
           {/* Nav Links */}
@@ -84,7 +79,6 @@ const Header = () => {
               <Ruler size={16} /> Fit ID
             </button>
 
-            <Credit />
             <button aria-label="Closet" onClick={() => setPanel("Closet")}>
               <Heart size={19} />
             </button>

@@ -4,7 +4,7 @@ import { Credit } from "../components/layout/Connections";
 import { useApp } from "../context/AppContext";
 import { interpret, titleOf, advice } from "../services/stylist";
 import { atelierBrand } from "../config/brand.config";
-import logo from "../assets/ash-mark.svg";
+import AppLogo from "../components/ui/AppLogo";
 import { useState, useRef, useEffect, useCallback } from "react";
 import {
   Send,
@@ -27,7 +27,6 @@ import {
 
 import { useTheme } from "../context/Theme";
 
-const ASH_LOGO = logo;
 const serif = "'Cormorant Garamond Variable', Georgia, serif";
 const sans = "'DM Sans Variable', system-ui, sans-serif";
 const uid = () =>
@@ -287,25 +286,11 @@ function MD({ text, C }) {
 function Av({ isAsh, pulse, C }) {
   if (isAsh)
     return (
-      <div
-        style={{
-          width: 28,
-          height: 28,
-          borderRadius: "50%",
-          border: `1px solid ${C.bdr}`,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          flexShrink: 0,
-        }}
-      >
-        <img
-          src={ASH_LOGO}
-          className={pulse ? "a-vp" : ""}
-          style={{ width: 20, height: 20, objectFit: "contain" }}
-          alt=""
-        />
-      </div>
+      <AppLogo
+        width={36}
+        alt=""
+        className={pulse ? "a-vp shrink-0" : "shrink-0"}
+      />
     );
   return (
     <div
@@ -433,25 +418,7 @@ function EmailGate({ onClose, onUnlock, C, isDark }) {
         >
           <X size={16} />
         </button>
-        <div
-          style={{
-            width: 50,
-            height: 50,
-            borderRadius: "50%",
-            border: `1px solid ${C.bdr}`,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            margin: "0 auto 18px",
-          }}
-        >
-          <img
-            src={ASH_LOGO}
-            className="a-vp"
-            style={{ width: 34, height: 34, objectFit: "contain" }}
-            alt=""
-          />
-        </div>
+        <AppLogo className="a-vp mx-auto mb-4" />
         {sent ? (
           <>
             <div
@@ -632,17 +599,7 @@ function Thinking({ C }) {
             boxShadow: C.shd,
           }}
         >
-          <img
-            src={ASH_LOGO}
-            className="a-vp"
-            style={{
-              width: 17,
-              height: 17,
-              objectFit: "contain",
-              flexShrink: 0,
-            }}
-            alt=""
-          />
+          <AppLogo width={36} className="a-vp shrink-0" alt="" />
           <span
             className="a-vt"
             style={{
@@ -890,24 +847,7 @@ function SidebarPanel({
           flexShrink: 0,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
-          <img
-            src={ASH_LOGO}
-            style={{ width: 16, height: 16, objectFit: "contain" }}
-            alt=""
-          />
-          <span
-            style={{
-              fontFamily: serif,
-              fontWeight: 600,
-              fontSize: 12,
-              color: "var(--ash-link)",
-              letterSpacing: ".12em",
-            }}
-          >
-            ASH ×
-          </span>
-        </div>
+        <AppLogo width={52} />
         <div style={{ display: "flex", gap: 3 }}>
           <button
             className="a-ib"
@@ -1780,23 +1720,8 @@ export default function ChatPage({ widget, piece, outfitImage, onSketch }) {
               className="a-fade ash-welcome"
               style={{ textAlign: "center", marginBottom: widget ? 10 : 32 }}
             >
-              <div
-                style={{
-                  width: 56,
-                  height: 56,
-                  borderRadius: "50%",
-                  border: `1px solid ${C.bdr}`,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  margin: "0 auto 12px",
-                }}
-              >
-                <img
-                  src={ASH_LOGO}
-                  style={{ width: 40, height: 40, objectFit: "contain" }}
-                  alt="ASH"
-                />
+              <div>
+                <AppLogo width={84} />
               </div>
               <div
                 style={{
