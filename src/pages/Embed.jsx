@@ -18,17 +18,44 @@ function product() {
 
 export default function Embed() {
   const [piece] = useState(product);
+  const [image, showImage] = useState("");
   const [drawing, sketch] = useState(null);
   useEffect(() => {
     if (window.parent !== window && document.referrer) {
-      window.parent.postMessage("ash:ready", new URL(document.referrer).origin);
+      const origin = new URL(document.referrer).origin;
+      function receive(event) {
+        if (event.source !== window.parent || event.origin !== origin || !piece)
+          return;
+        const data = event.data;
+        if (
+          data?.type !== "tfh:outfit" ||
+          data.title !== piece.title ||
+          typeof data.image !== "string"
+        )
+          return;
+        // Restrict the preview to public catalog images on the embedding store.
+        if (
+          /^\/(?:[a-z0-9_-]+\.webp|api\/garment\/[a-f0-9]{64})$/.test(
+            data.image,
+          )
+        )
+          showImage(origin + data.image);
+      }
+      window.addEventListener("message", receive);
+      window.parent.postMessage("ash:ready", origin);
+      return () => window.removeEventListener("message", receive);
     }
-  }, []);
+  }, [piece]);
   return (
     <section className="ash-embed">
       <div hidden={!!drawing}>
         <Boundary>
-          <ChatPage widget piece={piece} onSketch={sketch} />
+          <ChatPage
+            widget
+            piece={piece}
+            outfitImage={image}
+            onSketch={sketch}
+          />
         </Boundary>
       </div>
       {drawing && (

@@ -42,3 +42,7 @@ Open `/embed` for a header-free stylist with the same chat, theme control and sk
 ```
 
 Serve ASH on its own trusted origin. Use URLSearchParams for optional public catalog fields in the fragment. Keep names, fit profiles, customer identifiers and tokens out of links. Browsers can partition or block third-party storage, so download important sketches before closing the drawer. No extra ASH environment variable is required.
+
+## TimeForHush outfit preview
+
+The embedded greeting displays the selected storefront angle or published garment alongside the name. Serve /embed from the configured ASH host and keep referrerpolicy="origin" on the TFH frame. No new credentials are required. Test the two local servers using tests/embed.py in TimeForHush. Direct visits without a host still work as a standalone stylist.

@@ -353,3 +353,13 @@ main .ash-welcome {
     padding-top: 0;
   }
 }
+.ash-outfit {
+  display:inline-block;
+  width:56px;
+  height:72px;
+  object-fit:contain;
+  background:#f3f3f1;
+  margin:0 12px 4px 0;
+  border-radius:8px;
+  vertical-align:middle;
+}

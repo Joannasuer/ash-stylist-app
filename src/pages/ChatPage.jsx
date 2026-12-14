@@ -1304,7 +1304,7 @@ function Message({
   );
 }
 
-export default function ChatPage({ widget, piece, onSketch }) {
+export default function ChatPage({ widget, piece, outfitImage, onSketch }) {
   const { isDark, toggleTheme, C } = useTheme();
   const [memberEmail, setMemberEmail] = useState(() => {
     try {
@@ -1809,6 +1809,14 @@ export default function ChatPage({ widget, piece, onSketch }) {
                   marginBottom: 6,
                 }}
               >
+                {outfitImage && (
+                  <img
+                    className="ash-outfit"
+                    alt={piece.title}
+                    src={outfitImage}
+                    referrerPolicy="no-referrer"
+                  />
+                )}
                 {piece?.title || "Style starts here."}
               </div>
               <div
