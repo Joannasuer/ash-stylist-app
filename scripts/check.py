@@ -161,6 +161,14 @@ with sync_playwright() as pw:
     page.reload()
     page.wait_for_selector('button[title="Day mode"]')
     assert loc('.chat-frame').evaluate('e=>getComputedStyle(e).backgroundColor')=='rgb(18, 20, 23)'
+    page.goto('http://127.0.0.1:4297/embed#title=Light+Hooded+Tracksuit&brief=grey+track+jersey+long+sleeves')
+    loc('input[placeholder^=Ask]').fill('Power meeting tomorrow')
+    btn('Send')
+    page.wait_for_selector('text=The boardroom can handle')
+    page.locator('button:has-text("Sketch This Look")').last.click()
+    page.wait_for_selector('img[alt="Generated Sketch"]')
+    assert loc('select[aria-label=Fabric]').input_value()=='Jersey'
+    assert loc('select[aria-label=Silhouette]').input_value()=='Track set'
     go('/sketch')
     click('button[title="Day mode"]')
     go('/')

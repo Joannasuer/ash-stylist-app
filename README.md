@@ -70,3 +70,5 @@ Edit the venture list in HUSH Holding’s `src/config/ecosystem.config.ts` and r
 The nine-dot switcher reads the public list on mount and retains a bundled snapshot in `src/config/ecosystem.config.ts` during outages. Refresh that fallback when releasing a client. No new credentials are needed. The footer links directly to the parent.
 
 Run `npm run build` and the Playwright suite in `scripts/check.py`. Explicit sketch prompts open the designer immediately. Styling requests render locally before optional API refinement. Retry uses the original conversation through the affected reply.
+
+The fabric and silhouette selectors follow the drawing when you open a product, generate or restore a sketch. You can send a follow-up while online refinement is pending. Local styling stays visible when the provider is unavailable.

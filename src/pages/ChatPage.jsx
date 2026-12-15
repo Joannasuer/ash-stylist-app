@@ -1484,9 +1484,13 @@ export default function ChatPage({ widget, piece, outfitImage, onSketch }) {
       const sid = activeId || uid();
       const rows = redo ? msgs.slice(0, -2) : msgs;
       const seed = redo ? (msgs.at(-1).seed || 0) + 1 : rows.length;
-      const request = piece ? piece.brief + ". " + msg : msg;
-      const brief = /denim/i.test(msg) ? request + " straight jeans" : request;
-      const design = interpret(brief, rows.at(-1)?.design);
+      const brief = /denim/i.test(msg) ? msg + " straight jeans" : msg;
+      const previous = rows.at(-1)?.design ?? (piece ? interpret(piece.brief) : undefined);
+      const design = interpret(brief, previous);
+      const work = /meeting|interview|boardroom|office|workwear/i.test(msg);
+      if (piece && previous && work && previous.cut === "Track set") {
+        Object.assign(design, previous);
+      }
       if (/denim/i.test(brief)) {
         design.color = "navy";
         design.fabric = "denim";
@@ -1504,7 +1508,9 @@ export default function ChatPage({ widget, piece, outfitImage, onSketch }) {
       };
       const content = /best denim/i.test(brief)
         ? "The denim test? Sit down. If the waistband negotiates, walk away. Start with straight-leg indigo denim and a tucked ivory cotton shirt. For more room through the hip, try a contoured waistband. For a longer leg line, keep the hem just above a pointed flat."
-        : advice(brief, design, seed);
+        : piece && work && design.cut === "Track set"
+          ? "The boardroom can handle one sporty piece. Two and we’re scheduling a relay.\n\nKeep the trousers from your " + piece.title + " if the meeting is casual. Swap the hoodie for an ivory poplin shirt and a charcoal wool blazer. Let the hem skim a polished loafer.\n\nFor a formal meeting, switch to pressed wool trousers and save the set for the commute."
+          : (piece && work ? "For your " + piece.title + ", start with a structured layer.\n\n" : "") + advice(brief, design, seed);
       const next = [
         ...rows,
         { id: uid(), role: "user", content: msg, imgUrl: img },
@@ -2039,7 +2045,7 @@ export default function ChatPage({ widget, piece, outfitImage, onSketch }) {
                     minWidth: 0,
                   }}
                 />
-                {loading ? (
+                {loading && !input.trim() && !imgPrev ? (
                   <button
                     className="a-ib"
                     aria-label="Stop enhancement"

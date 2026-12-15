@@ -71,7 +71,7 @@ const AppContent = () => {
         <Boundary key={location.key}>
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/embed" element={<Embed />} />
+            <Route path="/embed" element={<Embed key={location.hash} />} />
             <Route path="/chat" element={<ChatPage />} />
             <Route path="/sketch" element={<SketchPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />

@@ -97,6 +97,10 @@ export default async function handler(req, res) {
       suggestedLook: parsed.suggestedLook || null,
     });
   } catch (err) {
+    // Diagnose service failures without logging conversation content or credentials.
+    const category = /credit balance|billing/i.test(err?.message || "")
+      ? "billing" : ({401:"authentication",403:"access",404:"model",429:"rate_limit"})[err?.status] || "unavailable";
+    console.warn("ASH refinement", category);
     return res
       .status(500)
       .json({ error: "Styling is temporarily unavailable." });

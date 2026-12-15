@@ -2,7 +2,7 @@ import { useLocation } from "react-router-dom";
 import { useRef } from "react";
 import { Boundary, Action, Retry, Panel } from "../ui/Recovery";
 import { illustrate } from "../../services/croquis";
-import { interpret, titleOf } from "../../services/stylist";
+import { interpret, titleOf, fabrics as materials, cuts as silhouettes } from "../../services/stylist";
 function saveFile(href, name) {
   const link = document.createElement("a");
   link.href = href;
@@ -38,22 +38,25 @@ const DesignerStudio = ({ embedded }) => {
     "Heavy Velvet",
     "Italian Leather",
     "French Lace",
+    ...materials.filter(x => !["silk","velvet","leather","lace"].includes(x))
+      .map(x => x[0].toUpperCase() + x.slice(1)),
   ];
   const cuts = {
     "Fitted / Bodycon": "Column",
     "A-Line Flowy": "Ball gown",
     "Structured Oversized": "Tailoring",
     "Mermaid Tail": "Mermaid",
+    ...Object.fromEntries(silhouettes
+      .filter(x => !["Column","Ball gown","Tailoring","Mermaid"].includes(x))
+      .map(x => [x,x])),
   };
-  const [designOptions, setDesignOptions] = useState({
-    fabric:
-      fabrics.find((x) =>
-        x.toLowerCase().includes(route.state?.design?.fabric),
-      ) || fabrics[0],
-    silhouette:
-      Object.keys(cuts).find((x) => cuts[x] === route.state?.design?.cut) ||
-      "Fitted / Bodycon",
-  });
+  function optionsFor(design) {
+    return {
+      fabric: fabrics.find(x => x.toLowerCase().includes(design?.fabric)) || fabrics[0],
+      silhouette: Object.keys(cuts).find(x => cuts[x] === design?.cut) || "Fitted / Bodycon",
+    };
+  }
+  const [designOptions, setDesignOptions] = useState(() => optionsFor(route.state?.design));
   const edited = useRef({});
   const [showMeasurements, setShowMeasurements] = useState(false);
   const [savedSketches, setSavedSketches] = useState(() => {
@@ -90,7 +93,10 @@ const DesignerStudio = ({ embedded }) => {
     const paper = document.createElement("canvas");
     illustrate(paper, drawing.design, "ASH", 2);
     const image = paper.toDataURL("image/png");
-    setGeneratedSketch({ ...drawing, image });
+    const options = optionsFor(drawing.design);
+    setDesignOptions(options);
+    edited.current = {};
+    setGeneratedSketch({ ...drawing, options, image });
     setEnhanced(drawing.render || "");
     notify("");
     fail(false);
@@ -117,14 +123,14 @@ const DesignerStudio = ({ embedded }) => {
       if (!initial?.cut) {
         if (
           edited.current.silhouette ||
-          !/dress|gown|mermaid|suit|skirt|jeans|trousers|coat|street|set|sport|hoodie|blazer/i.test(
+          !/dress|gown|mermaid|suit|skirt|jeans|trousers|coat|street|set|sport|track|hoodie|blazer|tailoring|cocktail/i.test(
             sketchPrompt,
           )
         )
           design.cut = cuts[designOptions.silhouette];
         if (edited.current.fabric) design.fabric = base.fabric;
         if (
-          !/silk|velvet|leather|lace|denim|tulle|wool|satin/i.test(sketchPrompt)
+          !materials.some(x => sketchPrompt.toLowerCase().includes(x))
         )
           design.fabric = base.fabric;
       }
@@ -228,10 +234,7 @@ const DesignerStudio = ({ embedded }) => {
                       });
                     }}
                   >
-                    <option>Silk Charmeuse</option>
-                    <option>Heavy Velvet</option>
-                    <option>Italian Leather</option>
-                    <option>French Lace</option>
+                    {fabrics.map(x => <option key={x}>{x}</option>)}
                   </select>
                 </div>
                 <div>
@@ -250,10 +253,7 @@ const DesignerStudio = ({ embedded }) => {
                       });
                     }}
                   >
-                    <option>Fitted / Bodycon</option>
-                    <option>A-Line Flowy</option>
-                    <option>Structured Oversized</option>
-                    <option>Mermaid Tail</option>
+                    {Object.keys(cuts).map(x => <option key={x}>{x}</option>)}
                   </select>
                 </div>
               </div>
