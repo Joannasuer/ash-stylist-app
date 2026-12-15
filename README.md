@@ -42,7 +42,7 @@ Open `/embed` for a header-free stylist with the same chat, theme control and sk
 
 ```html
 <iframe title="ASH couture studio" referrerpolicy="origin"
-  src="https://ash.timeforhush.com/embed#title=Seoul+Coat&brief=ivory+wool+coat"
+  src="https://ash-stylist-app.vercel.app/embed#title=Seoul+Coat&brief=ivory+wool+coat"
   sandbox="allow-scripts allow-same-origin allow-downloads allow-forms allow-popups"
   allow="clipboard-write" style="width:100%;height:80dvh;border:0"></iframe>
 ```
@@ -52,3 +52,21 @@ Serve ASH on its own trusted origin. Use URLSearchParams for optional public cat
 ## TimeForHush outfit preview
 
 The embedded greeting displays the selected storefront angle or published garment alongside the name. Serve /embed from the configured ASH host and keep referrerpolicy="origin" on the TFH frame. No new credentials are required. Test the two local servers using tests/embed.py in TimeForHush. Direct visits without a host still work as a standalone stylist.
+
+## Powered by HUSH
+
+[HUSH Holding](https://hush-holding.vercel.app) maintains [the public directory](https://hush-holding.vercel.app/api/ecosystem).
+
+- [TimeForHush](https://time-for-hush.vercel.app) — Korean Contemporary Fashion House
+- [ASH](https://ash-stylist-app.vercel.app) — AI Couture Stylist & Live Sketcher
+- [Alës](https://people-review-studio.joa-su.chatgpt.site) — Human-Centric HR & CRM Platform
+- [AHD](https://timeforhush-invitations.joa-su.chatgpt.site/ahd/) — AI Legal & Contract Assistant
+- [AVÉ](https://ave-design-studio.joa-su.chatgpt.site) — Digital Invitations & Design Studio
+
+AVÉ and the AHD presentation retain their access controls. The [AHD document workspace](https://people-review-studio.joa-su.chatgpt.site/ahd) requires the appropriate account. The only ASH application is [Joannasuer/ash-stylist-app](https://github.com/Joannasuer/ash-stylist-app). Its [embedded studio](https://ash-stylist-app.vercel.app/embed) receives public garment context from TFH.
+
+Edit the venture list in HUSH Holding’s `src/config/ecosystem.config.ts` and redeploy the parent. Use a unique id, HTTPS destination, name, type, stage and image basename with a matching WebP. The cards, switcher, status checks and public GET route share the list. The endpoint allows credential-free cross-origin reads and caches for five minutes. Never include private data.
+
+The nine-dot switcher reads the public list on mount and retains a bundled snapshot in `src/config/ecosystem.config.ts` during outages. Refresh that fallback when releasing a client. No new credentials are needed. The footer links directly to the parent.
+
+Run `npm run build` and the Playwright suite in `scripts/check.py`. Explicit sketch prompts open the designer immediately. Styling requests render locally before optional API refinement. Retry uses the original conversation through the affected reply.

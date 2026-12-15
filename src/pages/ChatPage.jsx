@@ -1316,6 +1316,7 @@ export default function ChatPage({ widget, piece, outfitImage, onSketch }) {
   const [showGate, setShowGate] = useState(false);
 
   const CSS = makeCss(C);
+  const openStudio = useNavigate();
   const INIT = piece
     ? {
         role: "assistant",
@@ -1483,7 +1484,8 @@ export default function ChatPage({ widget, piece, outfitImage, onSketch }) {
       const sid = activeId || uid();
       const rows = redo ? msgs.slice(0, -2) : msgs;
       const seed = redo ? (msgs.at(-1).seed || 0) + 1 : rows.length;
-      const brief = /denim/i.test(msg) ? msg + " straight jeans" : msg;
+      const request = piece ? piece.brief + ". " + msg : msg;
+      const brief = /denim/i.test(msg) ? request + " straight jeans" : request;
       const design = interpret(brief, rows.at(-1)?.design);
       if (/denim/i.test(brief)) {
         design.color = "navy";
@@ -1525,7 +1527,14 @@ export default function ChatPage({ widget, piece, outfitImage, onSketch }) {
       setImgPrev(null);
       warn("");
 
-      void enhance(next, sid);
+      if (!redo && /^(?:sketch|draw|illustrate)\b/i.test(msg)) {
+        cancel();
+        const draft = { brief, design };
+        if (onSketch) onSketch(draft);
+        else openStudio("/sketch", { state: draft });
+      } else {
+        void enhance(next, sid);
+      }
     } catch {
       warn("That look needs another pass.");
       setInput(text);
@@ -1841,7 +1850,7 @@ export default function ChatPage({ widget, piece, outfitImage, onSketch }) {
             ) : (
               <Boundary key={m.id}>
                 <Message
-                  retry={() => enhance(msgs, activeId)}
+                  retry={() => enhance(msgs.slice(0, msgs.findIndex(row => row.id === m.id) + 1), activeId)}
                   msg={m}
                   onSketch={onSketch}
                   onRegen={regen}

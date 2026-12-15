@@ -26,4 +26,22 @@ scripts/badge.py fits the branch-H paths to all four sides of a transparent 32 �
 
 `src/pages/Embed.jsx` keeps ChatPage mounted while DesignerStudio receives a brief and design in memory. Separate boundaries isolate failures. Fragment limits are 90 characters for title, 150 for brief and 500 for styling. The local interpreter seeds the garment and optional model calls include the brief after a shopper sends a message. The frame posts only ash:ready to the referring origin. After registering a listener, it accepts a tfh:outfit message only from the parent window at the referring origin with a matching title. The preview URL must be a root catalog WebP path or /api/garment/ followed by a lowercase SHA-256 digest. ChatPage shows this public image in the welcome area without adding it to model calls or persisted chat. The listener is removed at unmount. Validate both the frame window and origin in the host. Preserve origin referrers and allow the TFH host in any deployment frame-ancestors policy. Test /embed directly and in the TFH drawer before release.
 
-Production embeds use https://ash.timeforhush.com/embed. Before enabling public traffic, verify the custom domain resolves and serves the current build without a platform login.
+Production embeds use https://ash-stylist-app.vercel.app/embed. Before enabling public traffic, verify the custom domain resolves and serves the current build without a platform login.
+
+## Powered by HUSH
+
+[HUSH Holding](https://hush-holding.vercel.app) maintains [the public directory](https://hush-holding.vercel.app/api/ecosystem).
+
+- [TimeForHush](https://time-for-hush.vercel.app) — Korean Contemporary Fashion House
+- [ASH](https://ash-stylist-app.vercel.app) — AI Couture Stylist & Live Sketcher
+- [Alës](https://people-review-studio.joa-su.chatgpt.site) — Human-Centric HR & CRM Platform
+- [AHD](https://timeforhush-invitations.joa-su.chatgpt.site/ahd/) — AI Legal & Contract Assistant
+- [AVÉ](https://ave-design-studio.joa-su.chatgpt.site) — Digital Invitations & Design Studio
+
+AVÉ and the AHD presentation retain their access controls. The [AHD document workspace](https://people-review-studio.joa-su.chatgpt.site/ahd) requires the appropriate account. The only ASH application is [Joannasuer/ash-stylist-app](https://github.com/Joannasuer/ash-stylist-app). Its [embedded studio](https://ash-stylist-app.vercel.app/embed) receives public garment context from TFH.
+
+Edit the venture list in HUSH Holding’s `src/config/ecosystem.config.ts` and redeploy the parent. Use a unique id, HTTPS destination, name, type, stage and image basename with a matching WebP. The cards, switcher, status checks and public GET route share the list. The endpoint allows credential-free cross-origin reads and caches for five minutes. Never include private data.
+
+The nine-dot switcher reads the public list on mount and retains a bundled snapshot in `src/config/ecosystem.config.ts` during outages. Refresh that fallback when releasing a client. No new credentials are needed. The footer links directly to the parent.
+
+Run `npm run build` and the Playwright suite in `scripts/check.py`. Explicit sketch prompts open the designer immediately. Styling requests render locally before optional API refinement. Retry uses the original conversation through the affected reply.

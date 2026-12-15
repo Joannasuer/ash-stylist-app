@@ -41,7 +41,7 @@ with sync_playwright() as pw:
     assert [i['src'] for i in manifest['icons']]==['/icon-192.png?v=ash-mark-2','/icon-512.png?v=ash-mark-2']
     widths()
     click('summary')
-    assert page.locator('details a').count()==5
+    assert page.locator('details a').count()==6
     page.keyboard.press('Escape')
     btn('Search')
     loc('input[type=search]').fill('silk')
@@ -74,6 +74,9 @@ with sync_playwright() as pw:
     widths()
     for i in range(6):
         page.locator('.chat-pills button').nth(i).click()
+        if i==2:
+            page.wait_for_selector('img[alt="Generated Sketch"]')
+            page.go_back()
         page.wait_for_selector('text=Sketch This Look')
         if i<5:click('[aria-label=History]+button')
     btn('Regenerate')
@@ -130,6 +133,9 @@ with sync_playwright() as pw:
     for label in ['MINIMAL','GLAM','STREET','AVANT']:
         go('/')
         click('button:has-text("'+label+'")')
+        if i==2:
+            page.wait_for_selector('img[alt="Generated Sketch"]')
+            page.go_back()
         page.wait_for_selector('text=Sketch This Look')
     go('/')
     btn('Start Styling')

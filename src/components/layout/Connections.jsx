@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { credit, house, ventures } from "../../config/ecosystem.config";
+import { useDirectory } from "../../config/useDirectory";
+import { credit, house } from "../../config/ecosystem.config";
 import { PRODUCT_DATABASE } from "../../utils/constants";
 import { Panel, Action } from "../ui/Recovery";
 import { useApp } from "../../context/AppContext";
@@ -12,6 +13,7 @@ export function Credit() {
   );
 }
 export function Switcher() {
+  const ventures = useDirectory();
   const ref = useRef();
   useEffect(() => {
     const close = (e) => {
@@ -42,11 +44,11 @@ export function Switcher() {
         ))}
       </summary>
       <div
-        className="absolute top-full left-0 w-48 bg-white shadow-lg border p-2"
+        className="absolute top-full left-0 w-64 max-h-[70vh] overflow-auto bg-white shadow-lg border p-2"
         onClick={() => (ref.current.open = false)}
       >
         {ventures.map((v) =>
-          v.href === "/" ? (
+          v.id === "ash" ? (
             <Link key={v.name} className="block p-2 hover:bg-gray-100" to="/">
               {v.name}
             </Link>
@@ -58,7 +60,7 @@ export function Switcher() {
               target="_blank"
               rel="noreferrer"
             >
-              {v.name} ↗
+              {v.name} ↗<small className="block">{v.type}</small>
             </a>
           ),
         )}
