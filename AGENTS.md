@@ -9,4 +9,4 @@ Run npm run build from the root and verify the intended branch after pushing. Re
 
 ## Official ASH badge
 
-Preserve the original src/assets/ash-mark.svg and serif ASH header, the adjacent Powered by HUSH credit and the circular chat emblem. Keep the archived orange pill out of the app. External icons use only the full-size orange branch-H on transparency. Run python scripts/badge.py after approved icon changes and commit the SVG and all three PNGs. Avoid ICO files and version the icon URLs in index.html and public/manifest.webmanifest together.
+Preserve the original src/assets/ash-mark.svg and serif ASH header, the adjacent Powered by HUSH credit and the circular chat emblem. Keep the archived orange pill out of the app. External icons and the header use the approved orange branch-H in its edge-to-edge dark circle with transparent corners. Run python scripts/badge.py after approved icon changes and commit the SVG and all three PNGs. Avoid ICO files and version the icon URLs in index.html and public/manifest.webmanifest together.

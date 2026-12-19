@@ -72,3 +72,6 @@ The nine-dot switcher reads the public list on mount and retains a bundled snaps
 Run `npm run build` and the Playwright suite in `scripts/check.py`. Explicit sketch prompts open the designer immediately. Styling requests render locally before optional API refinement. Retry uses the original conversation through the affected reply.
 
 The fabric and silhouette selectors follow the drawing when you open a product, generate or restore a sketch. You can send a follow-up while online refinement is pending. Local styling stays visible when the provider is unavailable.
+
+## Approved venture identity — 2026-12-19
+TFH uses the original black pill; ASH uses the orange branch-H circle; AVÉ inherits the original rose-pink sculptural petal; AHD uses the original gold A/H/D shield and navy circle. The ecosystem snapshot preserves all existing destinations. AHD colors: #21304D, #A88E65, #FCF9F4, #C8C8C8, #101010.

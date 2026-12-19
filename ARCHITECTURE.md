@@ -48,3 +48,6 @@ Run `npm run build` and the Playwright suite in `scripts/check.py`. Explicit ske
 
 DesignerStudio maps the full stylist material and cut lists to the active drawing. The local chat prioritizes the latest occasion and uses the previous garment as context. The server logs only a coarse provider failure category for support. Keep credentials, messages, images and profile data out of diagnostics.
 A changed embed fragment remounts the product context, including when the browser reuses the same document.
+
+## Approved venture identity — 2026-12-19
+TFH uses the original black pill; ASH uses the orange branch-H circle; AVÉ inherits the original rose-pink sculptural petal; AHD uses the original gold A/H/D shield and navy circle. The ecosystem snapshot preserves all existing destinations. AHD colors: #21304D, #A88E65, #FCF9F4, #C8C8C8, #101010.

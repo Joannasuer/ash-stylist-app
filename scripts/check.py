@@ -34,11 +34,11 @@ with sync_playwright() as pw:
             }"""),w
             if w==375:page.screenshot(path='/tmp/test'+page.url.split('/')[-1]+'.jpg')
     go('/')
-    assert page.request.get("http://127.0.0.1:4297/favicon.svg?v=ash-mark-2").body()==open("public/favicon.svg","rb").read()
-    assert loc('link[rel="icon"]').get_attribute('href')=='/favicon.svg?v=ash-mark-2'
-    assert loc('link[rel="apple-touch-icon"]').get_attribute('href')=='/apple-touch-icon.png?v=ash-mark-2'
-    manifest=page.request.get("http://127.0.0.1:4297/manifest.webmanifest?v=ash-mark-2").json()
-    assert [i['src'] for i in manifest['icons']]==['/icon-192.png?v=ash-mark-2','/icon-512.png?v=ash-mark-2']
+    assert page.request.get("http://127.0.0.1:4297/favicon.svg?v=ash-circle-20261219").body()==open("public/favicon.svg","rb").read()
+    assert loc('link[rel="icon"]').get_attribute('href')=='/favicon.svg?v=ash-circle-20261219'
+    assert loc('link[rel="apple-touch-icon"]').get_attribute('href')=='/apple-touch-icon.png?v=ash-circle-20261219'
+    manifest=page.request.get("http://127.0.0.1:4297/manifest.webmanifest?v=ash-circle-20261219").json()
+    assert [i['src'] for i in manifest['icons']]==['/icon-192.png?v=ash-circle-20261219','/icon-512.png?v=ash-circle-20261219']
     widths()
     click('summary')
     assert page.locator('details a').count()==6

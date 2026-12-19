@@ -7,7 +7,7 @@ export const ventures = [
     "name": "TimeForHush",
     "type": "Korean Contemporary Fashion House",
     "href": "https://time-for-hush.vercel.app",
-    "image": "coat",
+    "image": "tfh-logo",
     "stage": "Shopify"
   },
   {
@@ -15,7 +15,7 @@ export const ventures = [
     "name": "ASH",
     "type": "AI Couture Stylist & Live Sketcher",
     "href": "https://ash-stylist-app.vercel.app",
-    "image": "ash-rose-prominent",
+    "image": "ash-logo",
     "stage": "Studio"
   },
   {
@@ -31,7 +31,7 @@ export const ventures = [
     "name": "AHD",
     "type": "AI Legal & Contract Assistant",
     "href": "https://timeforhush-invitations.joa-su.chatgpt.site/ahd/",
-    "image": "ahd-prism-approved",
+    "image": "ahd-logo",
     "stage": "Private preview"
   },
   {
@@ -39,7 +39,15 @@ export const ventures = [
     "name": "AVÉ",
     "type": "Digital Invitations & Design Studio",
     "href": "https://ave-design-studio.joa-su.chatgpt.site",
-    "image": "ave-portrait-approved",
+    "image": "ave-rose",
     "stage": "Private studio"
   }
 ];
+
+// Approved brand masters (2026-12-19); public URLs, no private records.
+export const ventureBrandAssets = {
+  tfh: { logo: house + "/brand/tfh-logo.svg", icon: house + "/brand/tfh-icon.svg" },
+  ash: { logo: house + "/brand/ash-logo.svg", icon: house + "/brand/ash-logo.svg" },
+  invitations: { logo: house + "/brand/ave-rose.webp", icon: house + "/brand/ave-512.png" },
+  ahd: { logo: house + "/brand/ahd-logo.svg", icon: house + "/brand/ahd-icon.svg", lockup: house + "/brand/ahd-lockup.svg", palette: { navy: "#21304D", gold: "#A88E65", ivory: "#FCF9F4", silver: "#C8C8C8", black: "#101010" } },
+} as const;

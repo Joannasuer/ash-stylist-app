@@ -6,13 +6,7 @@ from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
 public = root / "public"
-mark = (root / "src/assets/ash-mark.svg").read_text()
-paths = mark.split(">", 1)[1].split("</svg>")[0].replace('stroke-width="5"', 'stroke-width="6"')
-svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" aria-label="ASH">
-  <g transform="scale(.5 .5161290323) translate(0 -1)" stroke="#FF5A1F" stroke-width="6"
-     stroke-linejoin="round" stroke-linecap="round">{paths}</g>
-</svg>
-""".encode()
+svg = (public / "brand/ash-logo.svg").read_bytes()
 (public / "favicon.svg").write_bytes(svg)
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM") or None)
@@ -34,7 +28,7 @@ with sync_playwright() as pw:
             if(!Array.from({length:n},(_,i)=>pixel(i,x)[3]).some(a=>a>100))
               throw Error("Inset tips");
           }
-          if(pixel(m,m)[0]<190) throw Error("Missing H");
+          if(!pixel(m,m)[3]) throw Error("Missing circle");
           return canvas.toDataURL().split(",")[1];
         }""", {"n": n, "svg": base64.b64encode(svg).decode()})
         if n < 180:
