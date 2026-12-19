@@ -73,5 +73,5 @@ Run `npm run build` and the Playwright suite in `scripts/check.py`. Explicit ske
 
 The fabric and silhouette selectors follow the drawing when you open a product, generate or restore a sketch. You can send a follow-up while online refinement is pending. Local styling stays visible when the provider is unavailable.
 
-## Approved venture identity — 2026-12-19
-TFH uses the original black pill; ASH uses the orange branch-H circle; AVÉ inherits the original rose-pink sculptural petal; AHD uses the original gold A/H/D shield and navy circle. The ecosystem snapshot preserves all existing destinations. AHD colors: #21304D, #A88E65, #FCF9F4, #C8C8C8, #101010.
+## Brand scope
+The standalone ASH header uses the original branch-H and serif wordmark; browser tabs, desktop shortcuts and Apple icons use the original full-size orange branch-H on transparency, without a dark circle. The circular venture artwork belongs to HUSH Holding only. The ecosystem directory remains synchronized.

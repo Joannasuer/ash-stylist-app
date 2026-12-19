@@ -1,6 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ASH">
-<defs><radialGradient id="disc" cx=".42" cy=".38" r=".68"><stop stop-color="#282C31"/><stop offset="1" stop-color="#121417"/></radialGradient><filter id="glow" x="-.35" y="-.35" width="1.7" height="1.7"><feGaussianBlur stdDeviation="1.4"/></filter></defs>
-<circle cx="32" cy="32" r="32" fill="url(#disc)"/>
-<g transform="translate(8 8) scale(.75)" fill="none" stroke="#FF5A1F" stroke-linecap="round" stroke-linejoin="round">
-<g opacity=".5" filter="url(#glow)" stroke-width="6"><path d="M32 32H20L12 15 5 8M12 15l3-11M20 32H6L3 23M6 32l-3 9M20 32 12 49 5 56M12 49l3 11M32 32H44L52 15 59 8M52 15l-3-11M44 32H58L61 23M58 32l3 9M44 32 52 49 59 56M52 49l-3 11"/></g>
-<g stroke-width="3"><path d="M32 32H20L12 15 5 8M12 15l3-11M20 32H6L3 23M6 32l-3 9M20 32 12 49 5 56M12 49l3 11"/><path d="M32 32H44L52 15 59 8M52 15l-3-11M44 32H58L61 23M58 32l3 9M44 32 52 49 59 56M52 49l-3 11"/><path d="M20 32H44" stroke-width="5"/></g></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" aria-label="ASH">
+  <g transform="scale(.5 .5161290323) translate(0 -1)" stroke="#FF5A1F" stroke-width="6"
+     stroke-linejoin="round" stroke-linecap="round">
+  <path id="half" d="M32 32H20L12 15 5 8M12 15l3-11M20 32H6L3 23M6 32l-3 9M20 32 12 49 5 56M12 49l3 11"/>
+  <use href="#half" transform="translate(64 0) scale(-1 1)"/>
+  <path d="M20 32H44" stroke-width="6"/>
+</g>
+</svg>
