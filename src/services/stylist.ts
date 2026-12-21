@@ -111,7 +111,7 @@ const occasions = [
       "Try a veil with a clean edge and keep crystals near the face. Test the bustle sitting down as well as standing.",
   },
   {
-    test: /quiet luxury|interview|boardroom|office|meeting|at work|for work|workwear|business|tailor|suit/,
+    test: /quiet luxury|interview|boardroom|office|meeting|at work|for work|workwear|business|tailor|\bsuit\b/,
     cut: "Tailoring",
     color: "ivory",
     fabric: "wool",
@@ -141,7 +141,7 @@ const occasions = [
       "Pair it with a sculptural earring and a small clutch. A low pointed heel keeps the line long enough for dancing.",
   },
   {
-    test: /beach|resort|summer|holiday|hot|vacation/,
+    test: /beach|resort|summer|holiday|\bhot\b|vacation/,
     cut: "Column",
     color: "coral",
     fabric: "linen",
@@ -209,7 +209,7 @@ export function interpret(prompt: string, prev: Design = original): Design {
           ? "Ball gown"
           : /trench|overcoat|long coat|coat\b/.test(s)
             ? "Coat"
-            : /blazer|tuxedo|pantsuit|suit\b/.test(s)
+            : /blazer|tuxedo|pantsuit|\bsuit\b/.test(s)
               ? "Tailoring"
               : /track|athleisure|sport/.test(s)
                 ? "Track set"

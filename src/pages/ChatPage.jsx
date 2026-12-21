@@ -2,7 +2,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { Boundary, Retry } from "../components/ui/Recovery";
 import { Credit } from "../components/layout/Connections";
 import { useApp } from "../context/AppContext";
-import { interpret, titleOf, advice } from "../services/stylist";
+import { interpret, advice } from "../services/stylist";
 import { atelierBrand } from "../config/brand.config";
 import logo from "../assets/ash-mark.svg";
 import { useState, useRef, useEffect, useCallback } from "react";
@@ -21,7 +21,6 @@ import {
   Menu,
   Moon,
   Sun,
-  Mail,
   ChevronLeft,
 } from "lucide-react";
 
@@ -35,7 +34,20 @@ const uid = () =>
   Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
 const STORAGE_KEY = "ash_convos_v5";
 
-const EMAIL_KEY = "ash_member_email";
+const PREFS = "ash_preferences_v1";
+function preferences() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PREFS));
+    return {
+      history: saved?.history ?? !!localStorage.getItem(STORAGE_KEY),
+      flats: !!saved?.flats,
+      modest: !!saved?.modest,
+      local: !!saved?.local,
+    };
+  } catch {
+    return {};
+  }
+}
 
 const isEmbedded = (() => {
   try {
@@ -45,48 +57,9 @@ const isEmbedded = (() => {
   }
 })();
 
-const PRODUCTS = [
-  {
-    id: "hush-001",
-    name: "Midnight Silk Dress",
-    price: "180",
-    cat: "Dress",
-    img: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=400&fit=crop",
-    desc: "Black silk, open back. The dress that ends conversations.",
-  },
-  {
-    id: "hush-002",
-    name: "Executive Blazer",
-    price: "250",
-    cat: "Outerwear",
-    img: "https://images.unsplash.com/photo-1548624149-f32144679638?w=400&fit=crop",
-    desc: "Oversized, sharp shoulders. Power dressing redefined.",
-  },
-  {
-    id: "hush-003",
-    name: "Viper Leather Pants",
-    price: "300",
-    cat: "Bottoms",
-    img: "https://images.unsplash.com/photo-1548624313-0396c75e4b1a?w=400&fit=crop",
-    desc: "High waisted, vegan leather. Built for people who arrive.",
-  },
-  {
-    id: "hush-004",
-    name: "Raw Edge Denim",
-    price: "220",
-    cat: "Denim",
-    img: "https://images.unsplash.com/photo-1542272604-787c3835535d?w=400&fit=crop",
-    desc: "Japanese selvage. Straight leg. The only denim you need.",
-  },
-  {
-    id: "hush-005",
-    name: "Sculpt Athleisure Set",
-    price: "195",
-    cat: "Athleisure",
-    img: "https://images.unsplash.com/photo-1506629082955-511b1aa562c8?w=400&fit=crop",
-    desc: "Technical fabric. Sculpting silhouette.",
-  },
-];
+import { PRODUCT_DATABASE as PRODUCTS } from "../utils/constants.js";
+import { styleTurn } from "../services/personal.ts";
+import { Panel } from "../components/ui/Recovery";
 
 const QUICK = [
   "Style me for dinner tonight — make it dangerous",
@@ -105,7 +78,7 @@ async function askAsh(msg, profile, history, signal) {
     body: JSON.stringify({
       message: msg,
       userProfile: profile,
-      products: PRODUCTS,
+
       history,
     }),
   });
@@ -145,7 +118,8 @@ const makeCss = (C) => `
   .a-sc::-webkit-scrollbar-thumb { border-radius:4px;background:${C.bdr} }
 
   .a-hov .a-hv        { opacity:0;transition:opacity .15s }
-  .a-hov:hover .a-hv  { opacity:1 }
+  .a-hov:hover .a-hv, .a-hov:focus-within .a-hv { opacity:1 }
+  @media (hover:none) { .a-hov .a-hv { opacity:1 } }
 
   .a-ib { transition:all .15s;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;background:none;padding:0 }
   .a-ib:hover  { transform:scale(1.08) }
@@ -166,6 +140,7 @@ const db = {
         (c) =>
           typeof c?.title === "string" &&
           Array.isArray(c.messages) &&
+          c.messages.length > 0 &&
           c.messages.every((m) => typeof m?.content === "string" && !m.isPend),
       );
     } catch {
@@ -377,219 +352,6 @@ function ThemeToggle({ isDark, onToggle, C }) {
   );
 }
 
-function EmailGate({ onClose, onUnlock, C, isDark }) {
-  const [email, setEmail] = useState("");
-  const [sent, setSent] = useState(false);
-  const [err, setErr] = useState("");
-
-  const submit = (e) => {
-    e.preventDefault();
-    if (!email.includes("@") || !email.includes(".")) {
-      setErr("Enter a valid email.");
-      return;
-    }
-    try {
-      localStorage.setItem(EMAIL_KEY, email);
-    } catch {
-      setErr("Device storage is unavailable. Enable it and retry.");
-      return;
-    }
-    setSent(true);
-    setTimeout(() => onUnlock(email), 1400);
-  };
-
-  return (
-    <div
-      className="a-fade"
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 300,
-        background: isDark ? "rgba(12,11,9,0.93)" : "rgba(20,18,15,0.78)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: 20,
-        backdropFilter: "blur(10px)",
-      }}
-    >
-      <div
-        className="a-gate"
-        style={{
-          background: C.surf,
-          border: `1px solid ${C.bdr}`,
-          borderRadius: 22,
-          padding: "32px 26px",
-          maxWidth: 320,
-          width: "100%",
-          textAlign: "center",
-          boxShadow: "0 32px 80px rgba(0,0,0,0.35)",
-        }}
-      >
-        <button
-          aria-label="Close"
-          onClick={onClose}
-          style={{ float: "right", color: C.txt }}
-        >
-          <X size={16} />
-        </button>
-        <div
-          style={{
-            width: 50,
-            height: 50,
-            borderRadius: "50%",
-            border: `1px solid ${C.bdr}`,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            margin: "0 auto 18px",
-          }}
-        >
-          <img
-            src={ASH_LOGO}
-            className="a-vp"
-            style={{ width: 34, height: 34, objectFit: "contain" }}
-            alt=""
-          />
-        </div>
-        {sent ? (
-          <>
-            <div
-              style={{
-                fontFamily: serif,
-                fontWeight: 600,
-                fontSize: 22,
-                color: C.txt,
-                marginBottom: 8,
-              }}
-            >
-              Welcome to ASH.
-            </div>
-            <div style={{ fontFamily: sans, fontSize: 13, color: C.fnt }}>
-              Saved in this browser.
-            </div>
-          </>
-        ) : (
-          <>
-            <div
-              style={{
-                fontFamily: serif,
-                fontWeight: 300,
-                fontSize: 24,
-                color: C.txt,
-                lineHeight: 1.2,
-                marginBottom: 4,
-              }}
-            >
-              Style is personal.
-            </div>
-            <div
-              style={{
-                fontFamily: serif,
-                fontStyle: "italic",
-                fontSize: 15,
-                color: "var(--ash-link)",
-                marginBottom: 16,
-              }}
-            >
-              Let Ash remember you.
-            </div>
-            <div
-              style={{
-                fontFamily: sans,
-                fontSize: 12,
-                color: C.mid,
-                lineHeight: 1.75,
-                marginBottom: 22,
-              }}
-            >
-              Keep your styling history in this browser.
-            </div>
-            <form
-              onSubmit={submit}
-              style={{ display: "flex", flexDirection: "column", gap: 10 }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 8,
-                  background: C.bg,
-                  border: `1.5px solid ${err ? C.acc : C.bdr}`,
-                  borderRadius: 12,
-                  padding: "10px 14px",
-                }}
-              >
-                <Mail size={13} color={C.fnt} />
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    setErr("");
-                  }}
-                  placeholder="your@email.com"
-                  required
-                  style={{
-                    flex: 1,
-                    background: "transparent",
-                    border: "none",
-                    fontFamily: sans,
-                    fontSize: 14,
-                    color: C.txt,
-                    outline: "none",
-                  }}
-                />
-              </div>
-              {err && (
-                <div
-                  style={{
-                    fontFamily: sans,
-                    fontSize: 11,
-                    color: "var(--ash-link)",
-                    marginTop: -4,
-                  }}
-                >
-                  {err}
-                </div>
-              )}
-              <button
-                type="submit"
-                style={{
-                  background: C.acc,
-                  color: "#fff",
-                  border: "none",
-                  borderRadius: 12,
-                  padding: "12px 0",
-                  fontFamily: sans,
-                  fontSize: 12,
-                  fontWeight: 700,
-                  letterSpacing: ".1em",
-                  textTransform: "uppercase",
-                  cursor: "pointer",
-                }}
-              >
-                Save on this device
-              </button>
-            </form>
-            <div
-              style={{
-                fontFamily: sans,
-                fontSize: 10,
-                color: C.fnt,
-                marginTop: 14,
-                lineHeight: 1.6,
-              }}
-            >
-              This email stays on this device. It does not create an account.
-            </div>
-          </>
-        )}
-      </div>
-    </div>
-  );
-}
-
 function Thinking({ C }) {
   return (
     <div
@@ -678,7 +440,7 @@ function PCard({ p, C, select }) {
     >
       <div style={{ position: "relative" }}>
         <img
-          src={p.img}
+          src={p.image}
           alt={p.name}
           style={{
             width: "100%",
@@ -727,7 +489,7 @@ function PCard({ p, C, select }) {
             lineHeight: 1.5,
           }}
         >
-          {p.desc}
+          {p.description}
         </div>
         <div
           style={{
@@ -1261,6 +1023,9 @@ function Message({
             className="w-full text-black"
           />
         )}
+        {msg.source && !msg.failed && (
+          <div style={{ color: C.mid, fontSize: 11, marginTop: 6 }}>{msg.source}</div>
+        )}
         {msg.failed && isLast && (
           <div style={{ color: C.mid, fontSize: 12 }}>
             Showing local advice.{" "}
@@ -1306,14 +1071,14 @@ function Message({
 
 export default function ChatPage({ widget, piece, outfitImage, onSketch }) {
   const { isDark, toggleTheme, C } = useTheme();
-  const [memberEmail, setMemberEmail] = useState(() => {
+  const [prefs, setPrefs] = useState(preferences);
+  useEffect(() => {
     try {
-      return localStorage.getItem(EMAIL_KEY) || "";
-    } catch {
-      return "";
-    }
-  });
-  const [showGate, setShowGate] = useState(false);
+      localStorage.removeItem("ash_member_email");
+    } catch {}
+  }, []);
+  const [settingsError, setSettingsError] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
 
   const CSS = makeCss(C);
   const openStudio = useNavigate();
@@ -1323,6 +1088,7 @@ export default function ChatPage({ widget, piece, outfitImage, onSketch }) {
         id: "init",
         content:
           piece.styling || advice(piece.brief, interpret(piece.brief), 0),
+        piece,
         brief: piece.brief,
         design: interpret(piece.brief),
       }
@@ -1332,17 +1098,43 @@ export default function ChatPage({ widget, piece, outfitImage, onSketch }) {
           "Darling, I'm Ash. Let's make you look dangerous. What's the occasion?",
         id: "init",
       };
-  const [convos, setConvos] = useState(() => db.load());
+  const { chatMemory } = useApp();
+  const [convos, setConvos] = useState(
+    () => chatMemory.current ?? (prefs.history ? db.load() : []),
+  );
+  useEffect(() => {
+    chatMemory.current = convos;
+  }, [convos]);
   const location = useLocation();
-  const resume = convos.find((c) => c.id === location.state?.resume);
+  const resume = convos.find(
+    (c) =>
+      c.id === location.state?.resume &&
+      c.messages[0]?.piece?.title === piece?.title,
+  );
   const [activeId, setActiveId] = useState(resume?.id || null);
   const [msgs, setMsgs] = useState(resume?.messages || [INIT]);
   const [input, setInput] = useState("");
+  useEffect(() => {
+    const start = (e) => {
+      if (widget && typeof e.detail === "string") setInput(e.detail);
+    };
+    const browse = () => {
+      if (widget) setLookbook("all");
+    };
+    window.addEventListener("ash:style-product", start);
+    window.addEventListener("ash:browse", browse);
+    return () => {
+      window.removeEventListener("ash:style-product", start);
+      window.removeEventListener("ash:browse", browse);
+    };
+  }, [widget]);
   const [loading, setLoading] = useState(false);
-  const profile = null;
+
   const [sbOpen, setSbOpen] = useState(false);
   const [lookbook, setLookbook] = useState(null);
   const [imgPrev, setImgPrev] = useState(null);
+  const photoText = useRef("");
+  const photoColor = useRef("");
   const bottomRef = useRef(null);
   const fileRef = useRef(null);
   const { setSelectedProduct } = useApp();
@@ -1351,6 +1143,16 @@ export default function ChatPage({ widget, piece, outfitImage, onSketch }) {
   const pending = useRef(null);
   const starter = useRef(false);
   const persist = () => {
+    if (!prefs.history) return;
+    if (!convos.length) {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        dirty(false);
+      } catch {
+        dirty(true);
+      }
+      return;
+    }
     try {
       localStorage.setItem(
         STORAGE_KEY,
@@ -1366,7 +1168,7 @@ export default function ChatPage({ widget, piece, outfitImage, onSketch }) {
       dirty(true);
     }
   };
-  useEffect(persist, [convos]);
+  useEffect(persist, [convos, prefs.history]);
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: "nearest" });
   }, [msgs]);
@@ -1379,7 +1181,7 @@ export default function ChatPage({ widget, piece, outfitImage, onSketch }) {
   useEffect(() => {
     const key = (e) => {
       if (e.key === "Escape") {
-        setShowGate(false);
+        setShowSettings(false);
         setSbOpen(false);
         setLookbook(null);
       }
@@ -1405,6 +1207,7 @@ export default function ChatPage({ widget, piece, outfitImage, onSketch }) {
   }
   async function enhance(list, sid) {
     cancel();
+    if (prefs.local) return;
     const controller = new AbortController();
     pending.current = controller;
     setLoading(true);
@@ -1430,40 +1233,35 @@ export default function ChatPage({ widget, piece, outfitImage, onSketch }) {
     const timer = setTimeout(() => controller.abort(), 12000);
     try {
       const r = await askAsh(
-        piece
-          ? "Style this TFH piece: " +
-              piece.title +
-              " (" +
-              piece.brief +
-              "). " +
-              list.at(-2).content
-          : list.at(-2).content,
-        profile,
+        list.at(-2).content,
+        {
+          ...last.constraints,
+          piece: list[0].piece,
+          variant: last.seed,
+          design: last.design,
+        },
         prior,
         controller.signal,
       );
       if (!r) return;
       const answer = r.text?.trim();
-      if (
-        !answer ||
-        answer.length < 50 ||
-        /i (?:do not|don.t) know|try again|\?|unable to help/i.test(answer)
-      )
-        throw Error();
+      if (!answer) throw Error();
       const look = r.suggestedLook;
-      const valid =
-        typeof look?.title === "string" &&
-        Array.isArray(look.itemIds) &&
-        look.itemIds.some((id) => PRODUCTS.some((p) => p.id === id));
+      const itemIds = PRODUCTS.filter(
+        (p) => Array.isArray(look?.itemIds) && look.itemIds.includes(p.id),
+      ).map((p) => p.id);
       apply({
         content: answer,
-        look: valid
-          ? {
-              ...look,
-              explanation:
-                typeof look.explanation === "string" ? look.explanation : "",
-            }
-          : last.look,
+        source: "AI refinement",
+        look:
+          itemIds?.length && typeof look.title === "string"
+            ? {
+                title: look.title,
+                itemIds,
+                explanation:
+                  typeof look.explanation === "string" ? look.explanation : "",
+              }
+            : null,
       });
     } catch {
       apply({ failed: true });
@@ -1480,37 +1278,21 @@ export default function ChatPage({ widget, piece, outfitImage, onSketch }) {
     if (!prompt && !img) return;
     try {
       const msg =
-        prompt || "Style an outfit around the colors of my reference image";
+        !redo && img && prompt !== photoText.current && photoText.current
+          ? (prompt + " (photo color " + photoColor.current + ")")
+              .trim()
+              .slice(0, 1500)
+          : prompt || "Style my outfit";
       const sid = activeId || uid();
       const rows = redo ? msgs.slice(0, -2) : msgs;
       const seed = redo ? (msgs.at(-1).seed || 0) + 1 : rows.length;
-      const brief = /denim/i.test(msg) ? msg + " straight jeans" : msg;
-      const previous = rows.at(-1)?.design ?? (piece ? interpret(piece.brief) : undefined);
-      const design = interpret(brief, previous);
-      const work = /meeting|interview|boardroom|office|workwear/i.test(msg);
-      if (piece && previous && work && previous.cut === "Track set") {
-        Object.assign(design, previous);
-      }
-      if (/denim/i.test(brief)) {
-        design.color = "navy";
-        design.fabric = "denim";
-      }
-      const picks = /denim|street|weekend/i.test(msg)
-        ? [3, 1]
-        : /meeting|blazer|office/i.test(msg)
-          ? [1, 2]
-          : /sport|athleisure/i.test(msg)
-            ? [4]
-            : [0, 1];
-      const outfit = {
-        title: titleOf(design),
-        itemIds: picks.map((i) => PRODUCTS[i].id),
-      };
-      const content = /best denim/i.test(brief)
-        ? "The denim test? Sit down. If the waistband negotiates, walk away. Start with straight-leg indigo denim and a tucked ivory cotton shirt. For more room through the hip, try a contoured waistband. For a longer leg line, keep the hem just above a pointed flat."
-        : piece && work && design.cut === "Track set"
-          ? "The boardroom can handle one sporty piece. Two and we’re scheduling a relay.\n\nKeep the trousers from your " + piece.title + " if the meeting is casual. Swap the hoodie for an ivory poplin shirt and a charcoal wool blazer. Let the hem skim a polished loafer.\n\nFor a formal meeting, switch to pressed wool trousers and save the set for the commute."
-          : (piece && work ? "For your " + piece.title + ", start with a structured layer.\n\n" : "") + advice(brief, design, seed);
+      const { brief, design, content, look, constraints } = styleTurn(
+        msg,
+        rows.at(-1),
+        rows[0].piece,
+        prefs,
+        seed,
+      );
       const next = [
         ...rows,
         { id: uid(), role: "user", content: msg, imgUrl: img },
@@ -1521,7 +1303,9 @@ export default function ChatPage({ widget, piece, outfitImage, onSketch }) {
           design,
           brief,
           seed,
-          look: outfit,
+          look,
+          constraints,
+          source: "On-device suggestion",
         },
       ];
       window.history.replaceState(
@@ -1604,7 +1388,14 @@ export default function ChatPage({ widget, piece, outfitImage, onSketch }) {
       const ctx = c.getContext("2d");
       ctx.drawImage(bitmap, 0, 0);
       bitmap.close();
-      const rgb = ctx.getImageData(120, 120, 1, 1).data;
+      const pixels = ctx.getImageData(60, 60, 120, 120).data;
+      const rgb = [0, 1, 2].map((channel) => {
+        const values = [];
+        for (let i = 0; i < pixels.length; i += 16)
+          if (pixels[i + 3] > 127) values.push(pixels[i + channel]);
+        if (!values.length) throw Error();
+        return values.sort((a, b) => a - b)[Math.floor(values.length / 2)];
+      });
       const distance = (hex) =>
         [0, 1, 2].reduce(
           (n, i) =>
@@ -1615,11 +1406,9 @@ export default function ChatPage({ widget, piece, outfitImage, onSketch }) {
         (a, b) => distance(a[1]) - distance(b[1]),
       )[0][0];
       setImgPrev(c.toDataURL("image/jpeg"));
-      setInput(
-        (old) =>
-          old ||
-          "Style a " + color + " outfit based on this photo’s center color",
-      );
+      photoColor.current = color;
+      photoText.current = "Style an outfit in " + color;
+      setInput((old) => old || photoText.current);
       warn("");
     } catch {
       warn("Choose a readable image under 8 MB.");
@@ -1628,7 +1417,6 @@ export default function ChatPage({ widget, piece, outfitImage, onSketch }) {
   const lastAshI = msgs.length - 1;
   const isWelcome = msgs.length <= 1;
   const display = msgs;
-  const isMember = !!memberEmail;
 
   const topOffset = widget || isEmbedded ? 0 : 64;
   return (
@@ -1663,7 +1451,9 @@ export default function ChatPage({ widget, piece, outfitImage, onSketch }) {
       >
         <Boundary>
           <SidebarPanel
-            convos={convos}
+            convos={convos.filter(
+              (c) => c.messages[0]?.piece?.title === piece?.title,
+            )}
             active={activeId}
             onSel={loadConvo}
             onNew={newChat}
@@ -1731,32 +1521,18 @@ export default function ChatPage({ widget, piece, outfitImage, onSketch }) {
             </div>
 
             <div style={{ flex: 1, display: "flex", justifyContent: "center" }}>
-              {isMember ? (
-                <span
-                  style={{
-                    fontFamily: sans,
-                    fontSize: 9,
-                    fontWeight: 700,
-                    color: "var(--ash-link)",
-                    letterSpacing: ".12em",
-                    textTransform: "uppercase",
-                  }}
-                >
-                  ✦ ASH Member
-                </span>
-              ) : (
-                <button
-                  onClick={() => setShowGate(true)}
-                  style={{ fontSize: 11, color: "var(--ash-link)" }}
-                >
-                  Save history
-                </button>
-              )}
+              <button
+                onClick={() => setShowSettings(true)}
+                style={{ fontSize: 11, color: "var(--ash-link)" }}
+              >
+                My style
+              </button>
             </div>
 
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
               <ThemeToggle isDark={isDark} onToggle={toggleTheme} C={C} />
               <button
+                aria-label="Shop"
                 onClick={() => setLookbook("all")}
                 style={{
                   display: "flex",
@@ -1850,13 +1626,24 @@ export default function ChatPage({ widget, piece, outfitImage, onSketch }) {
               </div>
             </div>
           )}
+          <div className="sr-only" role="status">
+            {loading ? "Refining your look" : msgs.at(-1)?.content}
+          </div>
           {display.map((m, i) =>
             m.isPend ? (
               <Thinking key={m.id} C={C} />
             ) : (
               <Boundary key={m.id}>
                 <Message
-                  retry={() => enhance(msgs.slice(0, msgs.findIndex(row => row.id === m.id) + 1), activeId)}
+                  retry={() =>
+                    enhance(
+                      msgs.slice(
+                        0,
+                        msgs.findIndex((row) => row.id === m.id) + 1,
+                      ),
+                      activeId,
+                    )
+                  }
                   msg={m}
                   onSketch={onSketch}
                   onRegen={regen}
@@ -1962,12 +1749,15 @@ export default function ChatPage({ widget, piece, outfitImage, onSketch }) {
                   }}
                 />
                 <span style={{ fontFamily: sans, fontSize: 11, color: C.mid }}>
-                  Image ready
+                  {photoColor.current} · Center palette only
                 </span>
                 <button
                   className="a-ib"
                   aria-label="Remove photo"
-                  onClick={() => setImgPrev(null)}
+                  onClick={() => {
+                    setImgPrev(null);
+                    if (input === photoText.current) setInput("");
+                  }}
                   style={{ color: C.fnt, width: 16, height: 16 }}
                 >
                   <X size={11} />
@@ -2020,6 +1810,8 @@ export default function ChatPage({ widget, piece, outfitImage, onSketch }) {
                   <Paperclip size={13} />
                 </button>
                 <input
+                  maxLength={1500}
+                  aria-label="Ask ASH"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={(e) => {
@@ -2091,24 +1883,80 @@ export default function ChatPage({ widget, piece, outfitImage, onSketch }) {
                   letterSpacing: ".06em",
                 }}
               >
-                <Credit /> · Try on before buying.
+                <Credit /> ·{" "}
+                {prefs.local
+                  ? "On-device styling"
+                  : "AI may use chat text · Photos stay local"}
               </div>
             </div>
           </div>
         </Boundary>
       </div>
 
-      {showGate && (
+      {showSettings && (
         <Boundary>
-          <EmailGate
-            onClose={() => setShowGate(false)}
-            isDark={isDark}
-            C={C}
-            onUnlock={(email) => {
-              setMemberEmail(email);
-              setShowGate(false);
-            }}
-          />
+          <Panel title="My style" close={() => setShowSettings(false)}>
+            <form
+              className="space-y-4 text-sm"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const data = new FormData(e.currentTarget);
+                const next = Object.fromEntries(
+                  ["flats", "modest", "local", "history"].map((k) => [
+                    k,
+                    data.has(k),
+                  ]),
+                );
+                cancel();
+                setPrefs(next);
+                try {
+                  if (!next.history) localStorage.removeItem(STORAGE_KEY);
+                  localStorage.removeItem("ash_member_email");
+                  localStorage.setItem(PREFS, JSON.stringify(next));
+                  setSettingsError(false);
+                  dirty(false);
+                  setShowSettings(false);
+                } catch {
+                  setSettingsError(true);
+                }
+              }}
+            >
+              {Object.entries({
+                flats: "Flat shoes",
+                modest: "High necklines, long sleeves and full coverage",
+                local: "Use only on-device styling",
+                history: "Save chats on this device",
+              }).map(([key, label]) => (
+                <label key={key} className="block">
+                  <input
+                    className="mr-2"
+                    type="checkbox"
+                    name={key}
+                    defaultChecked={!!prefs[key]}
+                  />
+                  {label}
+                </label>
+              ))}
+              <p>
+                AI refinement can share chat text, style choices and garment
+                notes with Anthropic. Photos stay on this device. Preferences
+                apply to your next message.
+              </p>
+              <p>
+                Turning off saved chats removes stored history. Open chats stay
+                until you leave this page.
+              </p>
+              {settingsError && (
+                <p role="alert">
+                  Changes apply here only. Check browser storage and retry to
+                  save or remove data.
+                </p>
+              )}
+              <button className="ash-action">
+                {settingsError ? "Retry" : "Apply preferences"}
+              </button>
+            </form>
+          </Panel>
         </Boundary>
       )}
       {lookbook && (

@@ -1,5 +1,7 @@
 # Security Configuration & Best Practices
 
+Deployment checklist. Confirm all policies and infrastructure settings independently. The release audit in docs/stylist-audit.md records current limitations.
+
 ## Issues Fixed
 
 ### 1. Row Level Security (RLS) - FIXED ✓
@@ -71,14 +73,14 @@ CREATE POLICY "Users can read own profile"
 ## API Key Security
 
 ### Never commit:
-- `VITE_OPENAI_API_KEY`
+- `ANTHROPIC_API_KEY`
 - `VITE_SHOPIFY_STOREFRONT_TOKEN`
-- `VITE_SUPABASE_SERVICE_ROLE_KEY` (never expose to frontend)
+- `SUPABASE_SERVICE_ROLE_KEY` (never expose to frontend)
 - `KLAVIYO_PRIVATE_KEY`
 
 ### Safe to expose to frontend:
 - `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_ANON_KEY` (read-only, RLS protected)
+- `VITE_SUPABASE_ANON_KEY` (public client key, access depends on deployed policies)
 
 ## Environment Variables
 
@@ -92,7 +94,7 @@ Verify before deploying:
 ```bash
 # Check no secrets in code
 grep -r "sk-" src/
-grep -r "OPENAI" src/
+grep -r "ANTHROPIC" src/
 grep -r "SHOPIFY" src/
 ```
 
@@ -123,7 +125,7 @@ Supabase Auth:
 - Magic link: 4 per email per hour
 - Password attempts: 5 per email per 15 minutes
 
-OpenAI:
+Anthropic:
 - Rate limits vary by API plan
 - Implement exponential backoff
 
@@ -147,7 +149,7 @@ OpenAI:
 - Never expose Admin API credentials
 - Webhook validation: Verify HMAC signatures
 
-### OpenAI
+### Anthropic
 - API key in environment variables
 - Rate limit at application level
 - Don't log user messages to console
@@ -155,7 +157,7 @@ OpenAI:
 
 ### Klaviyo
 - Private key server-side only
-- List subscription via backend
+- Subscription endpoint disabled pending explicit consent
 - Comply with GDPR/privacy laws
 
 ## Privacy Compliance
@@ -249,7 +251,7 @@ Add to your deployment (Vercel config):
 
 2. Check for exposed secrets:
    ```bash
-   grep -r "sk-\|pk_\|OPENAI\|SHOPIFY" src/
+   grep -r "sk-\|pk_\|ANTHROPIC\|SHOPIFY" src/
    ```
 
 3. Test authentication flows:

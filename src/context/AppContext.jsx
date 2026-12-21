@@ -17,6 +17,7 @@ const AppContext = createContext();
 
 export const AppProvider = ({ children }) => {
   // --- STATE ---
+  const chatMemory = React.useRef(null);
   const [user, setUser] = useState(null);
   const [userProfile, setUserProfile] = useState(null);
   const [cart, setCart] = useState(() => picks("cart"));
@@ -69,6 +70,7 @@ export const AppProvider = ({ children }) => {
   };
 
   const value = {
+    chatMemory,
     user,
     userProfile,
     setUserProfile,

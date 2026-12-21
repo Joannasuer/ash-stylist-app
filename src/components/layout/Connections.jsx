@@ -133,6 +133,15 @@ export function Shopper() {
             className="ash-action"
             onClick={() => {
               close();
+              if (window.location.pathname.replace(/\/$/, "") === "/embed") {
+                window.dispatchEvent(
+                  new CustomEvent("ash:style-product", {
+                    detail:
+                      "How would you style the " + p.name + " with this look?",
+                  }),
+                );
+                return;
+              }
               navigate("/chat", {
                 state: {
                   starter:
@@ -203,6 +212,10 @@ export function Shopper() {
             className="ash-action"
             onClick={() => {
               close();
+              if (window.location.pathname.replace(/\/$/, "") === "/embed") {
+                window.dispatchEvent(new Event("ash:browse"));
+                return;
+              }
               navigate("/");
               setTimeout(
                 () => document.getElementById("edit")?.scrollIntoView(),

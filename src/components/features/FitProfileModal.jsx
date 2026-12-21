@@ -90,7 +90,32 @@ const FitProfileModal = ({ onClose }) => {
               else handleFinalSubmit();
             }}
           >
+            {local && formData.name && (
+              <button
+                type="button"
+                className="text-xs underline"
+                onClick={() => {
+                  try {
+                    localStorage.removeItem("ash-fit");
+                    setFormData({
+                      name: "",
+                      height: "",
+                      weight: "",
+                      zodiac: "",
+                      email: "",
+                      password: "",
+                    });
+                    fail(false);
+                  } catch {
+                    fail(true);
+                  }
+                }}
+              >
+                Clear local Fit ID
+              </button>
+            )}
             <input
+              aria-label="Name"
               name="name"
               value={formData.name}
               required
@@ -101,6 +126,7 @@ const FitProfileModal = ({ onClose }) => {
             />
             <div className="flex gap-4">
               <input
+                aria-label="Height in centimeters"
                 name="height"
                 value={formData.height}
                 type="number"
@@ -111,6 +137,7 @@ const FitProfileModal = ({ onClose }) => {
                 onChange={handleChange}
               />
               <input
+                aria-label="Weight in kilograms"
                 name="weight"
                 value={formData.weight}
                 type="number"

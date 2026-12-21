@@ -57,12 +57,6 @@ export const AuthProvider = ({ children }) => {
     const { error } = await supabase.auth.signInWithOtp({ email });
     if (error) throw error;
 
-    // 2. Add to Klaviyo (Securely via your API folder)
-    fetch("/api/subscribe", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, source: "VIP Modal" }),
-    }).catch((err) => console.error("Klaviyo sync warning:", err));
   };
 
   const saveProfile = async (profileData) => {

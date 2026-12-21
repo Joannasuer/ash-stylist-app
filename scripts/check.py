@@ -139,11 +139,9 @@ with sync_playwright() as pw:
         page.wait_for_selector('text=Sketch This Look')
     go('/')
     btn('Start Styling')
-    btn('Save history')
-    first=loc('.a-gate input')
-    first.fill('local@example.test')
-    btn('Save on this device')
-    page.wait_for_selector('text=ASH Member')
+    btn('My style')
+    page.get_by_label('Save chats on this device').check()
+    btn('Apply preferences')
     page.route('**/api/chat',lambda r:r.fulfill(json={'text':'An ivory wool jacket, matte silk shell and tailored navy trousers. Finish with a single sculptural cuff.'}),times=1)
     loc('input[placeholder^=Ask]').fill('meeting')
     btn('Send')
@@ -175,4 +173,60 @@ with sync_playwright() as pw:
     assert page.locator('html').get_attribute('data-mode')=='day'
     assert not problems,problems
     print('Standalone embed and shared persistent palette passed')
+    b.close()
+
+# Exercise the public frame contract without contacting the live store.
+with sync_playwright() as pw:
+    b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM'),args=['--no-sandbox'])
+    page=b.new_page()
+    page.set_default_timeout(5000)
+    requests=[]
+    def reply(route):
+        requests.append(route.request.post_data_json)
+        route.fulfill(json={'text':'Which shoes do you own?'})
+    page.route('https://**',lambda route:route.abort())
+    page.route('**/api/chat',reply)
+    from http.server import HTTPServer, BaseHTTPRequestHandler
+    from threading import Thread
+    host_html="""
+    <script>
+    addEventListener('message',e=>{
+      if(e.data==='ash:ready' && e.origin==='http://127.0.0.1:4297'){
+        e.source.postMessage({type:'tfh:outfit',title:'Seoul Coat',image:'/coat.webp'},e.origin)
+      }
+    })
+    </script>
+    <iframe width="375" height="700" referrerpolicy="origin" src="http://127.0.0.1:4297/embed#title=Seoul+Coat&brief=long+wool+coat&styling=Tie+the+belt"></iframe>
+    """
+    class Host(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.send_header('Content-type','text/html')
+            self.end_headers()
+            self.wfile.write(host_html.encode())
+    host=HTTPServer(('127.0.0.1',0),Host)
+    Thread(target=host.serve_forever,daemon=True).start()
+    origin=f'http://127.0.0.1:{host.server_port}'
+    page.route(origin+'/coat.webp',lambda r:r.fulfill(path='public/ash-logo.png',content_type='image/png'))
+    page.goto(origin+'/')
+    host.shutdown()
+    host.server_close()
+    frame=page.frame_locator('iframe')
+    frame.locator('img.ash-outfit').wait_for()
+    frame.get_by_label('Ask ASH',exact=True).fill('What shoes?')
+    frame.get_by_role('button',name='Send',exact=True).click()
+    frame.locator('.a-hov').get_by_text('Which shoes do you own?').wait_for(state='visible')
+    assert requests[0]['userProfile']['piece']['styling']=='Tie the belt'
+    assert 'coat.webp' not in str(requests)
+    page.goto('http://127.0.0.1:4297/chat')
+    page.get_by_text('My style',exact=True).click()
+    page.get_by_label('Use only on-device styling').check()
+    page.get_by_label('Flat shoes').check()
+    page.get_by_text('Apply preferences').click()
+    page.get_by_label('Ask ASH',exact=True).fill('Dinner tonight')
+    page.get_by_role('button',name='Send',exact=True).click()
+    page.locator('.a-hov').last.get_by_text('Finish with pointed',exact=False).wait_for()
+    assert len(requests)==1
+    assert not page.evaluate("localStorage.getItem('ash_convos_v5')")
+    print('Frame handshake, public context, short AI question, local mode and history consent passed')
     b.close()
