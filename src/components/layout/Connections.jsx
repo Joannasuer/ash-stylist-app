@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { useDirectory } from "../../config/useDirectory";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { credit, house } from "../../config/ecosystem.config";
 import { PRODUCT_DATABASE } from "../../utils/constants";
 import { Panel, Action } from "../ui/Recovery";
@@ -10,62 +9,6 @@ export function Credit() {
     <a className="ash-credit" href={house} target="_blank" rel="noreferrer">
       {credit}
     </a>
-  );
-}
-export function Switcher() {
-  const ventures = useDirectory();
-  const ref = useRef();
-  useEffect(() => {
-    const close = (e) => {
-      if (!ref.current?.contains(e.target) && ref.current)
-        ref.current.open = false;
-    };
-    document.addEventListener("pointerdown", close);
-    document.addEventListener("focusin", close);
-    return () => {
-      document.removeEventListener("pointerdown", close);
-      document.removeEventListener("focusin", close);
-    };
-  }, []);
-  return (
-    <details
-      ref={ref}
-      className="relative"
-      onKeyDown={(e) => {
-        if (e.key === "Escape") {
-          ref.current.open = false;
-          ref.current.firstChild.focus();
-        }
-      }}
-    >
-      <summary aria-label="HUSH ecosystem" className="ash-dots">
-        {Array.from({ length: 9 }, (_, i) => (
-          <i key={i} />
-        ))}
-      </summary>
-      <div
-        className="absolute top-full left-0 w-64 max-h-[70vh] overflow-auto bg-white shadow-lg border p-2"
-        onClick={() => (ref.current.open = false)}
-      >
-        {ventures.map((v) =>
-          v.id === "ash" ? (
-            <Link key={v.name} className="block p-2 hover:bg-gray-100" to="/">
-              {v.name}
-            </Link>
-          ) : (
-            <a
-              key={v.name}
-              className="block p-2 hover:bg-gray-100"
-              href={v.href}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {v.name} ↗<small className="block">{v.type}</small>
-            </a>
-          ),
-        )}
-      </div>
-    </details>
   );
 }
 export function Shopper() {

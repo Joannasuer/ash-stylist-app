@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Heart, Menu, ShoppingBag, X, Search, User, Ruler } from "lucide-react";
 import { useApp } from "../../context/AppContext";
-import { Credit, Switcher } from "./Connections";
+import { Credit } from "./Connections";
 import { Boundary } from "../ui/Recovery";
 import { Mode } from "../../context/Theme";
 import AppLogo from "../ui/AppLogo";
@@ -31,9 +31,6 @@ const Header = () => {
       <header className="fixed top-0 left-0 w-full bg-white z-40 py-4 border-b border-gray-100 h-16 transition-all">
         <div className="max-w-7xl mx-auto px-4 flex items-center justify-between h-full">
           <div className="ash-brand flex items-center gap-2">
-            <Boundary>
-              <Switcher />
-            </Boundary>
             <div className="ash-lockup">
               <button className="flex items-center gap-2" aria-label="ASH home" onClick={() => navigate("/")}>
                 <AppLogo className="w-8 h-8" />
