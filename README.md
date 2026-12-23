@@ -79,3 +79,5 @@ The standalone ASH header uses the original branch-H and serif wordmark; browser
 ## Opening ASH
 
 The HTML entry page shows a temporary status and a Retry link until React renders. Retry requests fresh HTML on the same route and retains query parameters and the fragment. Vercel revalidates the HTML routes. To test recovery, block the entry script, open /chat, unblock the script and select Retry. No additional configuration is needed.
+
+The production build inlines CSS so a stalled stylesheet cannot hide the initial page. The homepage offers /open.html on a slow start. This alternate entry includes the same compiled application in one document. Images, fonts and API requests still use the network. Test both entry points with external CSS and script requests blocked, then verify Start Styling from /open.html.

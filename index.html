@@ -15,6 +15,7 @@
         <strong style="font:48px Georgia,serif;letter-spacing:.08em">ASH</strong>
         <p id="ash-status" role="status">Opening your stylist…</p>
         <a id="ash-retry" href="" style="justify-self:center;padding:12px 24px;border-radius:32px;background:#211f1c;color:white;text-decoration:none">Retry</a>
+        <a id="ash-direct" hidden href="/open.html" style="margin-top:18px;color:#211f1c;text-decoration:underline">Open ASH directly</a>
         <noscript>Enable JavaScript to use ASH, then retry.</noscript>
       </main>
     </div>
@@ -26,7 +27,9 @@
         url.searchParams.set("ash_retry", Date.now());
         retry.href = url.href;
         function delayed() {
-          if (status.isConnected) status.textContent = "ASH is taking longer than expected. Check your connection and retry.";
+          if (!status.isConnected) return;
+          if (location.pathname === "/") document.getElementById("ash-direct").hidden = false;
+          status.textContent = "ASH is taking longer than expected. Check your connection and retry.";
         }
         window.addEventListener("error", function (event) {
           if (event.target instanceof HTMLScriptElement || event instanceof ErrorEvent) delayed();
