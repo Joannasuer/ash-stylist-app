@@ -10,7 +10,30 @@
     <title>Ash Stylist | HUSH</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main style="display:grid;place-content:center;min-height:96vh;text-align:center;background:#faf9f6;color:#211f1c;font:16px system-ui">
+        <strong style="font:48px Georgia,serif;letter-spacing:.08em">ASH</strong>
+        <p id="ash-status" role="status">Opening your stylist…</p>
+        <a id="ash-retry" href="" style="justify-self:center;padding:12px 24px;border-radius:32px;background:#211f1c;color:white;text-decoration:none">Retry</a>
+        <noscript>Enable JavaScript to use ASH, then retry.</noscript>
+      </main>
+    </div>
+    <script>
+      (function () {
+        const status = document.getElementById("ash-status");
+        const retry = document.getElementById("ash-retry");
+        const url = new URL(location.href);
+        url.searchParams.set("ash_retry", Date.now());
+        retry.href = url.href;
+        function delayed() {
+          if (status.isConnected) status.textContent = "ASH is taking longer than expected. Check your connection and retry.";
+        }
+        window.addEventListener("error", function (event) {
+          if (event.target instanceof HTMLScriptElement || event instanceof ErrorEvent) delayed();
+        }, true);
+        setTimeout(delayed, 8000);
+      })();
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

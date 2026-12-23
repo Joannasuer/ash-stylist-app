@@ -51,3 +51,7 @@ A changed embed fragment remounts the product context, including when the browse
 
 ## Brand scope
 The standalone ASH header uses the original branch-H and serif wordmark; browser tabs, desktop shortcuts and Apple icons use the original full-size orange branch-H on transparency, without a dark circle. The circular venture artwork belongs to HUSH Holding only. The ecosystem directory remains synchronized.
+
+## Opening ASH
+
+The HTML entry page shows a temporary status and a Retry link until React renders. Retry requests fresh HTML on the same route and retains query parameters and the fragment. Vercel revalidates the HTML routes. To test recovery, block the entry script, open /chat, unblock the script and select Retry. No additional configuration is needed.
